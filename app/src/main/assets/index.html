@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Rikyū</title>
+<style>
+  :root {
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
+  }
+
+  /* ==================== THEME 1: OLED BLACK · TOKONAME CLAY ==================== */
+  body.theme-oled {
+    --bg: #000000;
+    --surface: #111111;
+    --raised: #1b1b1b;
+    --border: #2a2a2a;
+    --border-strong: #3f3f3f;
+    --ink: #ffffff;
+    --ink-dim: #ababab;
+    --ink-muted: #787878;
+    --accent: #d94f3a;
+    --accent-bg: rgba(217, 79, 58, 0.17);
+    --accent-ink: #ff8e7b;
+    --accent-solid-ink: #ffffff;
+    --leaf: #84b071;
+    --leaf-bg: rgba(132, 176, 113, 0.15);
+    --warn: #f5a623;
+    --warn-bg: rgba(245, 166, 35, 0.14);
+    --warn-border: rgba(245, 166, 35, 0.42);
+    --hero-bg: #120d0c;
+    --hero-border: #3d221d;
+    --pill-active-bg: #ffffff;
+    --pill-active-ink: #000000;
+    --pulse-card-bg: #261b18;
+    --pulse-glow: rgba(217, 79, 58, 0.65);
+    --pulse-rim: rgba(217, 79, 58, 0.72);
+    --pulse-rim-soft: rgba(132, 176, 113, 0.22);
+  }
+
+  /* ==================== THEME 2: LIGHT · WARM WASHI PAPER ==================== */
+  body.theme-washi {
+    --bg: #f6f1e7;
+    --surface: #fffdf8;
+    --raised: #efe8da;
+    --border: #dfd6c5;
+    --border-strong: #c8bca6;
+    --ink: #1e1915;
+    --ink-dim: #574e42;
+    --ink-muted: #7d7263;
+    --accent: #b83c2a;
+    --accent-bg: rgba(184, 60, 42, 0.10);
+    --accent-ink: #a13020;
+    --accent-solid-ink: #ffffff;
+    --leaf: #386440;
+    --leaf-bg: rgba(56, 100, 64, 0.12);
+    --warn: #945507;
+    --warn-bg: #fef3dc;
+    --warn-border: #e2ba6d;
+    --hero-bg: #fdf8ef;
+    --hero-border: #d8c2a8;
+    --pill-active-bg: #231d18;
+    --pill-active-ink: #fffdf8;
+    --pulse-card-bg: #f8e9dd;
+    --pulse-glow: rgba(184, 60, 42, 0.42);
+    --pulse-rim: rgba(184, 60, 42, 0.56);
+    --pulse-rim-soft: rgba(56, 100, 64, 0.16);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    height: 100%;
+    min-height: 100dvh;
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  /* ==================== FULL-SCREEN VISUAL TIMER RIM PULSE ==================== */
+  .visual-rim-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0;
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+
+  .visual-rim-overlay.pulsing {
+    animation: rikyuRimPulse 1.1s ease-in-out 5;
+  }
+
+  @keyframes rikyuRimPulse {
+    0%, 100% {
+      opacity: 0;
+      box-shadow: inset 0 0 0 0 transparent, inset 0 0 0 0 transparent;
+    }
+    45% {
+      opacity: 1;
+      box-shadow: inset 0 0 0 7px var(--pulse-rim), inset 0 0 36px 8px var(--pulse-rim-soft);
+    }
+  }
+
+  /* ==================== HEADER ==================== */
+  .app-header {
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #000000;
+    border: 1px solid var(--border-strong);
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-title.detail {
+    font-size: 1.08rem;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* ==================== BUTTONS ==================== */
+  .btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 650;
+    padding: 8px 12px;
+    min-height: 38px;
+    border-radius: 10px;
+    cursor: pointer;
+    line-height: 1.15;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.accent {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn.solid {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-solid-ink);
+  }
+  .btn.danger {
+    border-color: var(--warn-border);
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  .btn.compact {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  /* ==================== SCROLL BODY ==================== */
+  .app-main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 14px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ==================== MODE SWITCHER ==================== */
+  .mode-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 13px;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-dim);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 650;
+    padding: 10px 6px;
+    min-height: 40px;
+    border-radius: 9px;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .mode-btn.active {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-ink);
+  }
+
+  /* ==================== TEA GRID ==================== */
+  .tea-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tea-tile {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 14px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 128px;
+    transition: border-color 0.12s ease, transform 0.08s ease;
+  }
+  .tea-tile:active {
+    transform: scale(0.985);
+    border-color: var(--accent);
+  }
+
+  .tea-name {
+    font-size: 1.02rem;
+    font-weight: 750;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .tea-jp {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .tea-blurb {
+    font-size: 0.79rem;
+    line-height: 1.38;
+    color: var(--ink-dim);
+  }
+
+  .tea-meta {
+    margin-top: auto;
+    padding-top: 7px;
+    font-size: 0.73rem;
+    font-family: var(--font-mono);
+    color: var(--accent-ink);
+    font-weight: 650;
+  }
+
+  /* ==================== CARDS & HERO ==================== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 14px;
+  }
+
+  .card-kicker {
+    font-size: 0.71rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 0 0 9px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .hero-card {
+    background: var(--hero-bg);
+    border: 1.5px solid var(--hero-border);
+    border-radius: 16px;
+    padding: 15px;
+  }
+
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .metric-box {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .metric-lbl {
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .metric-val {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.08;
+    color: var(--ink);
+  }
+
+  .metric-val.primary {
+    color: var(--accent-ink);
+    font-size: 2.0rem;
+  }
+
+  .metric-sub {
+    font-size: 0.73rem;
+    color: var(--ink-dim);
+    line-height: 1.3;
+  }
+
+  /* ==================== CALLOUTS ==================== */
+  .callout {
+    margin-top: 11px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    font-size: 0.81rem;
+    line-height: 1.44;
+    border: 1px solid var(--warn-border);
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-weight: 600;
+  }
+
+  .callout.info {
+    border-color: var(--border-strong);
+    background: var(--raised);
+    color: var(--ink-dim);
+    font-weight: 450;
+  }
+
+  .explain-box {
+    margin-top: 9px;
+    padding: 10px 11px;
+    border-radius: 10px;
+    background: var(--raised);
+    font-size: 0.81rem;
+    line-height: 1.45;
+    color: var(--ink-dim);
+  }
+
+  /* ==================== METHOD & STRENGTH SELECTORS ==================== */
+  .seg-col {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .seg-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .seg-btn {
+    border: 1px solid var(--border);
+    background: var(--raised);
+    color: var(--ink);
+    font-family: inherit;
+    text-align: left;
+    padding: 10px 11px;
+    min-height: 48px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+  .seg-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .seg-title {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .seg-sub {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--ink-dim);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+
+  /* ==================== VESSEL & VOLUME OVERRIDE ==================== */
+  .vessel-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .vessel-pill {
+    border: 1px solid var(--border);
+    background: var(--raised);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.81rem;
+    font-weight: 600;
+    padding: 9px 11px;
+    min-height: 38px;
+    border-radius: 10px;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  .vessel-pill.active {
+    background: var(--pill-active-bg);
+    border-color: var(--pill-active-bg);
+    color: var(--pill-active-ink);
+  }
+  .vessel-pill.blocked {
+    opacity: 0.42;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+
+  .vol-adjust {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .vol-stepper {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .step-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--raised);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 750;
+    padding: 8px 11px;
+    min-width: 44px;
+    min-height: 40px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .step-btn:active { transform: scale(0.95); }
+
+  .vol-readout {
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    font-weight: 750;
+    min-width: 66px;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  /* ==================== STEEP STEPS & LIVE TIMERS ==================== */
+  .steep-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .steep-item {
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .steep-item.running {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .steep-item.done {
+    border-color: var(--leaf);
+    box-shadow: 0 0 0 1px var(--leaf);
+  }
+
+  /* High-contrast card pulse: animates glow/surface only, never lowers text opacity */
+  .steep-item.visual-alert-pulse {
+    animation: rikyuSteepCardPulse 1.1s ease-in-out 5;
+  }
+
+  @keyframes rikyuSteepCardPulse {
+    0%, 100% {
+      background: var(--raised);
+      border-color: var(--leaf);
+      box-shadow: 0 0 0 1px var(--leaf);
+    }
+    45% {
+      background: var(--pulse-card-bg);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent), 0 0 22px 2px var(--pulse-glow);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .visual-rim-overlay.pulsing,
+    .steep-item.visual-alert-pulse {
+      animation: none !important;
+    }
+  }
+
+  .steep-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .steep-title {
+    font-size: 0.92rem;
+    font-weight: 750;
+    color: var(--ink);
+  }
+
+  .steep-temp {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 650;
+    color: var(--accent-ink);
+  }
+
+  .steep-note {
+    font-size: 0.82rem;
+    line-height: 1.44;
+    color: var(--ink-dim);
+  }
+
+  .timer-bar-bg {
+    height: 5px;
+    border-radius: 99px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .timer-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.2s linear;
+  }
+
+  .steep-item.done .timer-bar-fill {
+    background: var(--leaf);
+  }
+
+  .timer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .timer-digits {
+    font-family: var(--font-mono);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .steep-item.done .timer-digits {
+    color: var(--leaf);
+  }
+
+  .timer-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .awake-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--leaf);
+    background: var(--leaf-bg);
+    padding: 3px 9px;
+    border-radius: 99px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* ==================== BOTTOM NAVIGATION ==================== */
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    padding: 7px 10px 10px;
+    flex-shrink: 0;
+  }
+
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-dim);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 10px 6px;
+    min-height: 42px;
+    border-radius: 11px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .nav-tab.active {
+    background: var(--raised);
+    color: var(--ink);
+  }
+
+  /* ==================== SETTINGS FORM ==================== */
+  .vessel-edit-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 76px auto auto;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .field {
+    background: var(--raised);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.85rem;
+    padding: 9px 10px;
+    min-height: 40px;
+    border-radius: 9px;
+    width: 100%;
+  }
+  .field:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+  .field.mono {
+    font-family: var(--font-mono);
+    text-align: right;
+  }
+
+  .guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--ink-dim);
+  }
+
+  .status-toast {
+    font-size: 0.78rem;
+    color: var(--leaf);
+    font-weight: 650;
+    margin-top: 8px;
+  }
+
+  /* ==================== SMALL VIEWPORT / LARGE FONT SAFETY ==================== */
+  @media (max-width: 350px) {
+    .hero-metrics {
+      grid-template-columns: 1fr 1fr;
+    }
+    .tea-grid {
+      grid-template-columns: 1fr;
+    }
+    .seg-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body class="theme-oled">
+<div class="visual-rim-overlay" id="visualRimOverlay" aria-hidden="true"></div>
+<div class="app-shell">
+  <header class="app-header" id="appHeader"></header>
+  <main class="app-main" id="appMain"></main>
+  <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation"></nav>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'rikyu.v1.state';
+
+  // ==================== DEFAULT STARTER VESSELS (STANDARD JAPANESE SIZES) ====================
+  const DEFAULT_VESSELS = [
+    { id: 'small-kyusu',    name: 'Small kyusu',      ml: 150, type: 'kyusu' },
+    { id: 'everyday-kyusu', name: 'Everyday kyusu',   ml: 250, type: 'kyusu' },
+    { id: 'cold-brew',      name: 'Cold-brew bottle', ml: 500, type: 'cold'  }
+  ];
+
+  const DEFAULT_KETTLE_PRESETS = [175, 185, 195, 200, 212];
+
+  // ==================== MASTER TEA BREWING REFERENCE (STRICT SOURCE OF TRUTH) ====================
+  const HOT_TEAS = [
+    {
+      id: 'sencha',
+      name: 'Sencha',
+      jp: '煎茶',
+      shortDesc: 'Classic steamed Japanese green tea—crisp, grassy, and balanced.',
+      cardMeta: '158–185 °F · 3 steeps',
+      methods: [
+        {
+          id: 'standard',
+          name: 'Standard Sencha',
+          sub: 'Asamushi & Fukamushi',
+          desc: 'Use this for everyday sencha. Check the dry leaf shape: intact pine-needle leaves (asamushi, light or medium steamed) steep for 60 seconds; fine, broken, crumbly leaves (fukamushi, deep steamed) brew a rich cloudy green and extract twice as fast, so steep them for only 30 to 40 seconds.',
+          strengths: [
+            {
+              id: 'everyday',
+              name: 'Everyday Standard',
+              sub: '2.0 g / 100 mL · Nihoncha',
+              mlPerGram: 50,
+              ratioLabel: '2.0 g per 100 mL (1 g / 50 mL)',
+              desc: 'Balanced daily cup, crisp and refreshing without burning through your bag.'
+            },
+            {
+              id: 'kyoto',
+              name: 'Kyoto Strong',
+              sub: '4.8 g / 100 mL · Ippodo',
+              mlPerGram: 21,
+              ratioLabel: '4.8 g per 100 mL (1 g / 21 mL)',
+              desc: 'Bold, lush Ippodo tasting-room style with heavy aroma and thick body. Best suited to smaller pots unless you are serving a group.',
+              expensiveThresholdG: 15.0
+            }
+          ],
+          prep: 'Pre-warm the kyusu with a splash of hot water and dump it out.',
+          kettleSummary: '175 °F',
+          tempDetail: '175 °F kettle setting (aim for 168 to 175 °F inside the pot).',
+          steeps: [
+            {
+              label: 'Steep 1',
+              temp: '175 °F kettle (168–175 °F in pot)',
+              timeText: '60s for standard needle leaves · 30 to 40s for broken deep-steamed leaves',
+              note: 'Drain completely down to the last drop.',
+              timers: [
+                { label: 'Needle (60s)', sec: 60 },
+                { label: 'Deep-Steamed (35s)', sec: 35 }
+              ]
+            },
+            {
+              label: 'Steep 2',
+              temp: '175 to 185 °F',
+              timeText: '10 to 15s (5 to 10s for deep-steamed)',
+              note: 'Leaves are already open—keep this steep brisk. Drain completely.',
+              timers: [
+                { label: 'Standard (12s)', sec: 12 },
+                { label: 'Deep-Steamed (8s)', sec: 8 }
+              ]
+            },
+            {
+              label: 'Steep 3',
+              temp: '185 °F',
+              timeText: '30 to 45 seconds',
+              note: 'Slightly hotter water draws out the remaining sweetness. Drain completely.',
+              timers: [
+                { label: 'Start 40s', sec: 40 }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'jokyu',
+          name: 'High-Grade (Jokyu)',
+          sub: 'Shincha / Premium Sencha',
+          desc: 'Use this for expensive spring-harvest (shincha) or premium sencha when you want maximum sweet savory umami and almost zero bitterness. Uses more leaf than Everyday sencha, paired with cooler water.',
+          strengths: [
+            {
+              id: 'jokyu-std',
+              name: 'High-Grade Ratio',
+              sub: '3.0 g / 100 mL (1 g / 33 mL)',
+              mlPerGram: 100 / 3,
+              ratioLabel: '3.0 g per 100 mL (1 g / 33 mL)',
+              desc: 'Maximum sweet savory umami with almost zero bitterness.'
+            }
+          ],
+          prep: 'Set kettle to 175 °F and pour into an unheated kyusu, or pour through one cool cup first; verify with thermometer.',
+          kettleSummary: '158–165 °F',
+          tempDetail: '158 to 165 °F inside the pot.',
+          steeps: [
+            {
+              label: 'Steep 1',
+              temp: '158–165 °F in pot',
+              timeText: '60 to 90 seconds',
+              note: 'Cooler water needs extra time to coax out sweet umami. Drain completely.',
+              timers: [
+                { label: 'Start 60s', sec: 60 },
+                { label: 'Start 90s', sec: 90 }
+              ]
+            },
+            {
+              label: 'Steep 2',
+              temp: '175 °F',
+              timeText: '15 to 20 seconds',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 18s', sec: 18 }]
+            },
+            {
+              label: 'Steep 3',
+              temp: '185 °F',
+              timeText: '45 to 60 seconds',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 50s', sec: 50 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'gyokuro',
+      name: 'Gyokuro',
+      jp: '玉露',
+      shortDesc: 'Shade-grown luxury green tea—deep, savory, broth-like sweetness.',
+      cardMeta: '125–158 °F · Small pots',
+      guardrail: 'Always brewed cool in small pours. Avoid large (300+ mL) teapots for gyokuro.',
+      maxMl: 260,
+      methods: [
+        {
+          id: 'style-b',
+          name: 'Style B: Classic Concentrated',
+          sub: 'Best Default · 6.0 g / 100 mL',
+          desc: 'The textbook Japanese Tea Instructor ratio—rich, velvety, and noticeably savory. The best default when you want real gyokuro character.',
+          strengths: [
+            {
+              id: 'std-conc',
+              name: 'Classic Japanese',
+              sub: '6.0 g / 100 mL (1 g / 17 mL)',
+              mlPerGram: 100 / 6,
+              ratioLabel: '6.0 g per 100 mL (1 g / 17 mL)',
+              desc: 'Rich, velvety, savory umami—ideal in 100 mL or 150 mL.'
+            }
+          ],
+          maxMl: 180,
+          preferredMl: 100,
+          prep: 'Cool 175 °F water to 125–140 °F by transferring through 2 or 3 room-temperature cups; verify with thermometer.',
+          kettleSummary: '125–140 °F',
+          tempDetail: '125 to 140 °F inside the pot.',
+          steeps: [
+            {
+              label: 'Steep 1',
+              temp: '125–140 °F in pot',
+              timeText: '2 minutes',
+              note: 'Slow, cool extraction unlocks velvety broth-like umami. Drain completely.',
+              timers: [{ label: 'Start 2:00', sec: 120 }]
+            },
+            {
+              label: 'Steep 2',
+              temp: '140–150 °F',
+              timeText: '20 to 30 seconds',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 25s', sec: 25 }]
+            },
+            {
+              label: 'Steep 3',
+              temp: '165–175 °F',
+              timeText: '45 to 60 seconds',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 50s', sec: 50 }]
+            },
+            {
+              label: 'Optional Steep 4',
+              temp: '175–185 °F',
+              timeText: '60 seconds',
+              note: 'Lighter final cup. Drain completely.',
+              timers: [{ label: 'Start 60s', sec: 60 }]
+            }
+          ]
+        },
+        {
+          id: 'style-a',
+          name: 'Style A: Lighter Everyday',
+          sub: 'Hibiki-an · 4.0 g / 100 mL',
+          desc: 'A gentler, slightly larger, less expensive pour that still shows off gyokuro’s signature sweetness without feeling syrupy. A 250 mL pot works well for sharing.',
+          strengths: [
+            {
+              id: 'lighter',
+              name: 'Hibiki-an Style',
+              sub: '4.0 g / 100 mL (1 g / 25 mL)',
+              mlPerGram: 25,
+              ratioLabel: '4.0 g per 100 mL (1 g / 25 mL)',
+              desc: 'Gentler everyday gyokuro in 100 mL, 150 mL, or 250 mL (for sharing).'
+            }
+          ],
+          maxMl: 260,
+          preferredMl: 150,
+          prep: 'Cool 175 °F water through 1–2 room-temperature cups to hit 140–158 °F; verify with thermometer.',
+          kettleSummary: '140–158 °F',
+          tempDetail: '140 to 158 °F inside the pot.',
+          steeps: [
+            {
+              label: 'Steep 1',
+              temp: '140–158 °F in pot',
+              timeText: '90 seconds to 2 minutes',
+              note: 'Drain completely.',
+              timers: [
+                { label: 'Start 90s', sec: 90 },
+                { label: 'Start 2:00', sec: 120 }
+              ]
+            },
+            {
+              label: 'Steep 2',
+              temp: '158 °F',
+              timeText: '30 to 45 seconds',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 35s', sec: 35 }]
+            },
+            {
+              label: 'Steep 3',
+              temp: '175 °F',
+              timeText: '60 seconds',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 60s', sec: 60 }]
+            }
+          ]
+        },
+        {
+          id: 'style-c',
+          name: 'Style C: Kyoto Syrupy Shot',
+          sub: 'Ippodo Tasting · 12.5 g / 100 mL',
+          desc: 'Extreme tea-house concentrate meant for tiny, espresso-sized sips of pure sweet umami. Treat this like a rare tasting experience rather than a beverage.',
+          strengths: [
+            {
+              id: 'syrup',
+              name: 'Ippodo Syrupy Shot',
+              sub: '12.5 g / 100 mL (1 g / 8 mL)',
+              mlPerGram: 8,
+              ratioLabel: '12.5 g per 100 mL (1 g / 8 mL)',
+              desc: 'A small pot filled only to 80 mL for 10.0 g of leaf.'
+            }
+          ],
+          maxMl: 160,
+          preferredMl: 100,
+          defaultOverrideMl: 80,
+          prep: 'Fill a small kyusu only to 80 mL with 140 °F water (verify with thermometer).',
+          kettleSummary: '140 °F',
+          tempDetail: '140 °F inside the pot.',
+          steeps: [
+            {
+              label: 'Steep 1',
+              temp: '140 °F in pot',
+              timeText: '90 seconds',
+              note: 'Tiny, espresso-sized sips of pure sweet umami. Drain completely.',
+              timers: [{ label: 'Start 90s', sec: 90 }]
+            },
+            {
+              label: 'Steep 2',
+              temp: '140 °F',
+              timeText: '30 seconds',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 30s', sec: 30 }]
+            },
+            {
+              label: 'Steep 3',
+              temp: '175 °F',
+              timeText: '60 seconds',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 60s', sec: 60 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'genmaicha',
+      name: 'Genmaicha',
+      jp: '玄米茶',
+      shortDesc: 'Green tea blended with toasted brown rice—warm, nutty aroma.',
+      cardMeta: '175–212 °F · 2 steeps',
+      methods: [
+        {
+          id: 'bancha',
+          name: 'Standard Genmaicha',
+          sub: 'Bancha Base · Default Kyoto',
+          desc: 'Use this for regular everyday genmaicha to pop the toasted-rice aroma cleanly with no bitterness. Because the rice adds weight, genmaicha uses a slightly heavier dose than everyday sencha.',
+          strengths: [
+            {
+              id: 'everyday',
+              name: 'Everyday Standard',
+              sub: '3.0 g / 100 mL',
+              mlPerGram: 100 / 3,
+              ratioLabel: '3.0 g per 100 mL (1 g / 33 mL)',
+              desc: 'Clean, balanced toasted-rice flavor for casual everyday pots.'
+            },
+            {
+              id: 'kyoto',
+              name: 'Kyoto Strong',
+              sub: '4.2 g / 100 mL · Ippodo',
+              mlPerGram: 24,
+              ratioLabel: '4.2 g per 100 mL (1 g / 24 mL)',
+              desc: 'Rich, boldly nutty Ippodo tea-house intensity.'
+            }
+          ],
+          prep: 'Put dry leaves into an unheated, room-temperature kyusu. Do not preheat.',
+          kettleSummary: '200–212 °F',
+          tempDetail: '200 to 212 °F kettle setting.',
+          steeps: [
+            {
+              label: 'Steep 1',
+              temp: '200–212 °F kettle',
+              timeText: '30 seconds',
+              note: 'Hot water pops the toasted-rice fragrance cleanly. Drain completely.',
+              timers: [{ label: 'Start 30s', sec: 30 }]
+            },
+            {
+              label: 'Steep 2',
+              temp: '212 °F',
+              timeText: 'Under 10 seconds (decant immediately)',
+              note: 'Pour and immediately drain completely.',
+              timers: [{ label: 'Start 8s', sec: 8 }]
+            }
+          ]
+        },
+        {
+          id: 'matcha-iri',
+          name: 'Sencha-Base / Matcha-Iri',
+          sub: 'Bright green / Matcha-dusted',
+          desc: 'Use this if the tea looks bright green with powdered matcha coating the leaves, or if the bag specifies a high-grade sencha base (which turns bitter at a boil).',
+          strengths: [
+            {
+              id: 'everyday',
+              name: 'Everyday Standard',
+              sub: '3.0 g / 100 mL',
+              mlPerGram: 100 / 3,
+              ratioLabel: '3.0 g per 100 mL (1 g / 33 mL)',
+              desc: 'Clean, balanced toasted-rice flavor.'
+            },
+            {
+              id: 'kyoto',
+              name: 'Kyoto Strong',
+              sub: '4.2 g / 100 mL · Ippodo',
+              mlPerGram: 24,
+              ratioLabel: '4.2 g per 100 mL (1 g / 24 mL)',
+              desc: 'Rich, boldly nutty Ippodo tea-house intensity.'
+            }
+          ],
+          prep: 'Pre-warm the kyusu with hot water and dump it out.',
+          kettleSummary: '175 °F',
+          tempDetail: '175 °F kettle setting.',
+          steeps: [
+            {
+              label: 'Steep 1',
+              temp: '175 °F kettle',
+              timeText: '45 to 60 seconds',
+              note: 'Protects delicate sencha and matcha dust from scorching. Drain completely.',
+              timers: [
+                { label: 'Start 45s', sec: 45 },
+                { label: 'Start 60s', sec: 60 }
+              ]
+            },
+            {
+              label: 'Steep 2',
+              temp: '185 °F',
+              timeText: '15 to 20 seconds',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 18s', sec: 18 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'hojicha',
+      name: 'Hojicha',
+      jp: '焙じ茶',
+      shortDesc: 'Roasted green tea—warm, nutty, caramel aroma, very low astringency.',
+      cardMeta: '175–212 °F · 2–3 steeps',
+      methods: [
+        {
+          id: 'standard',
+          name: 'Standard / Dark / Kaga Bocha',
+          sub: 'Default · Boiling & Brisk',
+          desc: 'Use this as your default for almost all hojicha. Hot water and a fast pour unlock the roasted fragrance without pulling out woody bitterness.',
+          strengths: [
+            {
+              id: 'everyday',
+              name: 'Everyday Standard',
+              sub: '2.3 g / 100 mL',
+              mlPerGram: 44,
+              ratioLabel: '2.3 g per 100 mL (1 g / 44 mL)',
+              desc: 'Validated Kyoto-style everyday balance—smooth, aromatic, and economical for full pots.'
+            },
+            {
+              id: 'kyoto',
+              name: 'Kyoto Strong',
+              sub: '4.2 g / 100 mL · Ippodo',
+              mlPerGram: 24,
+              ratioLabel: '4.2 g per 100 mL (1 g / 24 mL)',
+              desc: 'Intense Ippodo tea-house roast perfume and richer body.'
+            }
+          ],
+          prep: 'Put dry leaves into an unheated, room-temperature kyusu. Do not preheat.',
+          kettleSummary: '212 °F',
+          tempDetail: 'Freshly boiled water (212 °F kettle setting).',
+          steeps: [
+            {
+              label: 'Steep 1',
+              temp: '212 °F kettle',
+              timeText: '25 to 30 seconds',
+              note: 'Fast steep unlocks warm caramel aroma without woodiness. Drain completely.',
+              timers: [{ label: 'Start 28s', sec: 28 }]
+            },
+            {
+              label: 'Steep 2',
+              temp: '212 °F',
+              timeText: 'Under 10 seconds (decant immediately)',
+              note: 'Pour and immediately drain completely.',
+              timers: [{ label: 'Start 8s', sec: 8 }]
+            },
+            {
+              label: 'Optional Steep 3',
+              temp: '212 °F',
+              timeText: 'Under 10 seconds (decant immediately)',
+              note: 'For a light final cup. Drain completely.',
+              timers: [{ label: 'Start 8s', sec: 8 }]
+            }
+          ]
+        },
+        {
+          id: 'light-roast',
+          name: 'Light Roast (Asairi)',
+          sub: 'Pale-brown specialty',
+          desc: 'Use this only for specialty pale-brown, lightly roasted hojicha that tastes sharp or green-tea-bitter when brewed boiling.',
+          strengths: [
+            {
+              id: 'everyday',
+              name: 'Everyday Standard',
+              sub: '2.3 g / 100 mL',
+              mlPerGram: 44,
+              ratioLabel: '2.3 g per 100 mL (1 g / 44 mL)',
+              desc: 'Smooth, aromatic, economical everyday balance.'
+            },
+            {
+              id: 'kyoto',
+              name: 'Kyoto Strong',
+              sub: '4.2 g / 100 mL · Ippodo',
+              mlPerGram: 24,
+              ratioLabel: '4.2 g per 100 mL (1 g / 24 mL)',
+              desc: 'Intense Ippodo tea-house roast perfume and richer body.'
+            }
+          ],
+          prep: 'Pre-warm the kyusu with hot water and dump it out.',
+          kettleSummary: '175 °F',
+          tempDetail: '175 °F kettle setting.',
+          steeps: [
+            {
+              label: 'Steep 1',
+              temp: '175 °F kettle',
+              timeText: '60 seconds',
+              note: 'Cooler water keeps pale light-roast smooth and sweet. Drain completely.',
+              timers: [{ label: 'Start 60s', sec: 60 }]
+            },
+            {
+              label: 'Steep 2',
+              temp: '185 °F',
+              timeText: '15 to 20 seconds',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 18s', sec: 18 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'matcha',
+      name: 'Matcha',
+      jp: '抹茶',
+      shortDesc: 'Stone-ground tea whisked in a chawan (bowl)—frothy or thick.',
+      cardMeta: '175 °F · Chawan bowl',
+      isBowl: true,
+      methods: [
+        {
+          id: 'usucha',
+          name: 'Usucha (Thin Tea)',
+          sub: 'Everyday Standard · Frothy',
+          desc: 'Use this for standard, frothy bowls of matcha. Use 60 mL for richer Ippodo style or 70 mL for slightly lighter standard.',
+          bowlPresets: [
+            { id: 'chawan-60', name: 'Chawan · 60 mL (Richer Ippodo)', ml: 60, fixedGramsAtDefault: 2.0 },
+            { id: 'chawan-70', name: 'Chawan · 70 mL (Lighter Standard)', ml: 70, fixedGramsAtDefault: 2.0 }
+          ],
+          strengths: [
+            {
+              id: 'usucha-std',
+              name: 'Usucha Standard',
+              sub: '2.0 g to 60–70 mL',
+              mlPerGram: 32.5,
+              ratioLabel: '2.0 g to 60–70 mL (1 g / 30–35 mL)',
+              desc: 'Standard frothy bowl topped with fine jade microfoam.'
+            }
+          ],
+          prep: 'Warm the bowl (chawan) with hot water, dump it out, and wipe it completely dry. Sift matcha into the bowl.',
+          kettleSummary: '175 °F',
+          tempDetail: '175 °F water.',
+          steeps: [
+            {
+              label: 'Whisk (Chasen)',
+              temp: '175 °F',
+              timeText: '15 to 20 seconds',
+              note: 'Add 60 to 70 mL water and whisk briskly with a bamboo whisk (chasen) in a tight W or M motion until topped with fine microfoam.',
+              timers: [{ label: 'Whisk 20s', sec: 20 }]
+            }
+          ]
+        },
+        {
+          id: 'koicha',
+          name: 'Koicha (Thick Tea)',
+          sub: 'Ceremonial Grade Only',
+          desc: 'Use this only for top-tier, sweet ceremonial matcha (everyday matcha will be punishingly bitter). Yields a glossy, paint-thick, unfoamed sip.',
+          bowlPresets: [
+            { id: 'chawan-30', name: 'Chawan · 30 mL (Koicha)', ml: 30, fixedGramsAtDefault: 4.0 }
+          ],
+          strengths: [
+            {
+              id: 'koicha-std',
+              name: 'Koicha Thick Tea',
+              sub: '4.0 g to 30 mL',
+              mlPerGram: 7.5,
+              ratioLabel: '4.0 g to 30 mL (1 g / 7.5 mL)',
+              desc: 'Glossy, paint-thick, unfoamed ceremonial concentrate.'
+            }
+          ],
+          prep: 'Warm and wipe dry the chawan. Sift in 4.0 g ceremonial matcha.',
+          kettleSummary: '175 °F',
+          tempDetail: '175 °F water.',
+          steeps: [
+            {
+              label: 'Knead Slowly',
+              temp: '175 °F',
+              timeText: '30 to 60 seconds',
+              note: 'Add 30 mL water (or splash 15 mL first to make a smooth paste, then add the rest), and slowly knead in circular and figure-eight motions until smooth and glossy with no foam.',
+              timers: [{ label: 'Knead 45s', sec: 45 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'jasmine',
+      name: 'Chinese Jasmine',
+      jp: '茉莉花茶',
+      shortDesc: 'Green-tea base scented with fresh jasmine blossoms.',
+      cardMeta: '175–185 °F · Never rinse',
+      guardrail: 'Never rinse jasmine tea leaves before Steep 1. Rinsing washes away the floral jasmine blossom oils sitting on the surface of the leaves.',
+      methods: [
+        {
+          id: 'everyday-pot',
+          name: 'Everyday Pot Style',
+          sub: 'Casual Chinese · 1.2 g / 100 mL',
+          desc: 'Use this for a relaxed, fragrant pot across 2 or 3 infusions.',
+          strengths: [
+            {
+              id: 'casual',
+              name: 'Everyday Pot',
+              sub: '1.2 g / 100 mL (1 g / 83 mL)',
+              mlPerGram: 100 / 1.2,
+              ratioLabel: '1.2 g per 100 mL (1 g / 83 mL)',
+              desc: 'Relaxed, fragrant pot across 2 or 3 infusions.'
+            }
+          ],
+          prep: 'Do NOT rinse the leaves. Use 175 °F for loose leaf or delicate silver-tip buds; 185 °F for tightly rolled Jasmine Dragon Pearls.',
+          kettleSummary: '175–185 °F',
+          tempDetail: '175 °F loose leaf / buds · 185 °F Dragon Pearls.',
+          steeps: [
+            {
+              label: 'Steep 1',
+              temp: '175 °F buds · 185 °F pearls',
+              timeText: '90 seconds to 2 minutes',
+              note: 'Drain completely.',
+              timers: [
+                { label: 'Start 90s', sec: 90 },
+                { label: 'Start 2:00', sec: 120 }
+              ]
+            },
+            {
+              label: 'Steep 2',
+              temp: 'Same temperature',
+              timeText: '2 to 3 minutes',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 2:30', sec: 150 }]
+            }
+          ]
+        },
+        {
+          id: 'gongfu',
+          name: 'Concentrated Gongfu',
+          sub: 'Small Pots · 3.3 g / 100 mL',
+          desc: 'Use this in small pots (100–150 mL) to taste the floral aroma evolve across 4 or 5 fast, punchy infusions.',
+          strengths: [
+            {
+              id: 'gongfu-std',
+              name: 'Gongfu Multi-Steep',
+              sub: '3.3 g / 100 mL (1 g / 30 mL)',
+              mlPerGram: 30,
+              ratioLabel: '3.3 g per 100 mL (1 g / 30 mL)',
+              desc: 'Small pots only (100–150 mL) for 4–5 fast infusions.'
+            }
+          ],
+          maxMl: 180,
+          preferredMl: 100,
+          prep: 'Pre-warm the kyusu with hot water and dump it out. Do NOT rinse the tea leaves.',
+          kettleSummary: '175–185 °F',
+          tempDetail: '175 °F loose buds · 185 °F rolled pearls.',
+          steeps: [
+            {
+              label: 'Steep 1',
+              temp: '175 °F buds · 185 °F pearls',
+              timeText: '15 to 25 seconds',
+              note: 'Shorter for loose leaf, longer for tight pearls. Drain completely.',
+              timers: [
+                { label: 'Loose (15s)', sec: 15 },
+                { label: 'Pearls (25s)', sec: 25 }
+              ]
+            },
+            {
+              label: 'Steep 2',
+              temp: 'Same temperature',
+              timeText: '+15s (~35 seconds)',
+              note: 'Add 15 seconds to each round. Drain completely.',
+              timers: [{ label: 'Start 35s', sec: 35 }]
+            },
+            {
+              label: 'Steep 3',
+              temp: 'Same temperature',
+              timeText: '+15s (~50 seconds)',
+              note: 'Drain completely.',
+              timers: [{ label: 'Start 50s', sec: 50 }]
+            },
+            {
+              label: 'Steeps 4 & 5',
+              temp: 'Same temperature',
+              timeText: '+15s each (65s, then 80s)',
+              note: 'Continue for 4 or 5 total steeps. Drain completely.',
+              timers: [
+                { label: 'Steep 4 (65s)', sec: 65 },
+                { label: 'Steep 5 (80s)', sec: 80 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ];
+
+  const COLD_BREW_TEAS = [
+    {
+      id: 'cb-sencha',
+      name: 'Sencha',
+      jp: '水出し煎茶',
+      shortDesc: 'Silky, sweet green tea with almost no bitterness and lower caffeine.',
+      cardMeta: 'Cold · 3–6 hrs',
+      fridgeShort: '3–6 hrs',
+      fridgeTime: '3 to 6 hours (3 to 4 hours for fine deep-steamed fukamushi)',
+      strengths: [
+        { id: 'std',  name: 'Standard', gramsPer450: 4.5, ratioLabel: '1.0 g per 100 mL (10 g / L)', desc: 'Official Japanese cold-brew baseline—clean, crisp, and effortlessly sweet.' },
+        { id: 'bold', name: 'Bold',     gramsPer450: 7.0, ratioLabel: '~1.5 g per 100 mL (15 g / L)', desc: 'Richer body and fuller green-tea sweetness.' }
+      ]
+    },
+    {
+      id: 'cb-genmaicha',
+      name: 'Genmaicha',
+      jp: '水出し玄米茶',
+      shortDesc: 'Mellow toasted-rice sweetness—slightly heavier dose for rice weight.',
+      cardMeta: 'Cold · 3–5 hrs',
+      fridgeShort: '3–5 hrs',
+      fridgeTime: '3 to 5 hours',
+      strengths: [
+        { id: 'std',  name: 'Standard', gramsPer450: 5.0, ratioLabel: 'Slightly heavier for toasted rice', desc: 'Smooth, mellow toasted-rice cold brew.' },
+        { id: 'bold', name: 'Bold',     gramsPer450: 7.5, ratioLabel: 'Bold toasted-rice cold brew', desc: 'Fuller nutty toasted-rice presence in cold water.' }
+      ]
+    },
+    {
+      id: 'cb-hojicha',
+      name: 'Hojicha',
+      jp: '水出し焙じ茶',
+      shortDesc: 'Smooth, lightly roasted refreshment—ideal steeped overnight.',
+      cardMeta: 'Cold · 6–8 hrs',
+      fridgeShort: '6–8 hrs',
+      fridgeTime: '6 to 8 hours (or overnight)',
+      strengths: [
+        { id: 'std',  name: 'Standard', gramsPer450: 4.5, ratioLabel: '1.0 g per 100 mL (10 g / L)', desc: 'Silky, mellow, low-caffeine roasted iced tea.' },
+        { id: 'bold', name: 'Bold',     gramsPer450: 7.0, ratioLabel: '~1.5 g per 100 mL (15 g / L)', desc: 'Deeper roasted caramel body.' }
+      ]
+    },
+    {
+      id: 'cb-jasmine',
+      name: 'Chinese Jasmine',
+      jp: '冷泡茉莉花茶',
+      shortDesc: 'Delicate floral perfume with a silky, non-bitter finish.',
+      cardMeta: 'Cold · 6–8 hrs',
+      fridgeShort: '6–8 hrs',
+      fridgeTime: '6 to 8 hours',
+      guardrail: 'Never rinse jasmine tea leaves before steeping—it washes away the floral blossom oils on the leaf surface.',
+      strengths: [
+        { id: 'std',  name: 'Standard', gramsPer450: 4.5, ratioLabel: '1.0 g per 100 mL (10 g / L)', desc: 'Crisp, floral, refreshing cold brew.' },
+        { id: 'bold', name: 'Bold',     gramsPer450: 6.0, ratioLabel: '1.3 g per 100 mL', desc: 'Stronger floral aroma and fuller green-tea body.' }
+      ]
+    }
+  ];
+
+  const FLASH_ICED_TEAS = [
+    {
+      id: 'fi-hojicha-genmaicha',
+      name: 'Hojicha or Genmaicha',
+      jp: '急冷 焙じ茶・玄米茶',
+      shortDesc: 'Crisp, punchy Ippodo-style hot concentrate poured over full ice.',
+      cardMeta: '212 °F · 60s over ice',
+      methods: [
+        {
+          id: 'ippodo',
+          name: 'Ippodo Style (Crisp & Punchy)',
+          sub: '4.2 g / 100 mL · 212 °F · 60s',
+          desc: 'Brew a strong hot concentrate in a 150–250 mL pot and pour every drop straight over a glass packed completely full of ice so the melting ice yields one full glass.',
+          mlPerGram: 24,
+          ratioLabel: '4.2 g per 100 mL (Kyoto Strong)',
+          prep: 'Put dry leaves in an unheated kyusu. Pack a drinking glass completely full of ice cubes.',
+          kettleSummary: '212 °F',
+          steeps: [
+            {
+              label: 'Flash Steep → Ice',
+              temp: '212 °F boiling',
+              timeText: '60 seconds (double normal time)',
+              note: 'Drain completely over a glass packed full of ice, and stir briefly.',
+              timers: [{ label: 'Start 60s', sec: 60 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'fi-sencha',
+      name: 'Sencha (Flash-Iced)',
+      jp: '急冷 煎茶',
+      shortDesc: 'Ready in 2 minutes—loud grassy aroma and full caffeine over ice.',
+      cardMeta: '175° or 212 °F · Over ice',
+      methods: [
+        {
+          id: 'hibikian',
+          name: 'Gentler (Hibiki-an Style)',
+          sub: '175 °F · 2 min · Less bite',
+          desc: 'Pour 175 °F water and steep for 2 minutes for a smoother, sweeter flash-iced sencha with less bite, then drain completely over a glass packed full of ice.',
+          mlPerGram: 21,
+          ratioLabel: '4.8 g per 100 mL (Kyoto Strong)',
+          prep: 'Use a 150–250 mL pot. Pack a drinking glass completely full of ice cubes.',
+          kettleSummary: '175 °F',
+          steeps: [
+            {
+              label: 'Flash Steep → Ice',
+              temp: '175 °F kettle',
+              timeText: '2 minutes',
+              note: 'Drain completely over plenty of ice and stir briefly.',
+              timers: [{ label: 'Start 2:00', sec: 120 }]
+            }
+          ]
+        },
+        {
+          id: 'ippodo-brisk',
+          name: 'Brisk (Ippodo Style)',
+          sub: '212 °F · 60s · Loud aroma',
+          desc: 'Pour boiling 212 °F water and steep for 60 seconds for loud grassy aroma and a crisp, refreshing edge once chilled instantly over ice.',
+          mlPerGram: 21,
+          ratioLabel: '4.8 g per 100 mL (Kyoto Strong)',
+          prep: 'Use a 150–250 mL pot. Pack a drinking glass completely full of ice cubes.',
+          kettleSummary: '212 °F',
+          steeps: [
+            {
+              label: 'Flash Steep → Ice',
+              temp: '212 °F boiling',
+              timeText: '60 seconds',
+              note: 'Drain completely over plenty of ice and stir briefly.',
+              timers: [{ label: 'Start 60s', sec: 60 }]
+            }
+          ]
+        }
+      ]
+    }
+  ];
+
+  // ==================== APP STATE + PERSISTENCE ====================
+  function cloneDefaults(arr) {
+    return JSON.parse(JSON.stringify(arr));
+  }
+
+  function loadPersisted() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  const saved = loadPersisted();
+
+  const state = {
+    theme: (saved && (saved.theme === 'washi' || saved.theme === 'oled')) ? saved.theme : 'oled',
+    visualAlert: (saved && typeof saved.visualAlert === 'boolean') ? saved.visualAlert : true,
+    nav: 'brew',            // 'brew' | 'guide' | 'settings'
+    mode: 'hot',            // 'hot' | 'cold' | 'iced'
+    screen: 'home',         // 'home' | 'detail'
+    hotTeaId: 'sencha',
+    coldTeaId: 'cb-sencha',
+    icedTeaId: 'fi-sencha',
+    methodByTea: {},
+    strengthByKey: {},
+    bowlPresetByMethod: {},
+    vessels: (saved && Array.isArray(saved.vessels) && saved.vessels.length)
+      ? saved.vessels
+      : cloneDefaults(DEFAULT_VESSELS),
+    kettlePresets: (saved && Array.isArray(saved.kettlePresets) && saved.kettlePresets.length)
+      ? saved.kettlePresets
+      : DEFAULT_KETTLE_PRESETS.slice(),
+    selectedVesselId: (saved && saved.selectedVesselId) ? saved.selectedVesselId : DEFAULT_VESSELS[0].id,
+    tempOverrideMl: null,
+    confirmResetDefaults: false,
+    settingsNotice: '',
+    visualAlertActive: false,
+    visualAlertTimeoutId: null,
+    timer: {
+      key: null,
+      totalSec: 0,
+      remainSec: 0,
+      endTimeMs: 0,
+      running: false,
+      done: false,
+      intervalId: null
+    }
+  };
+
+  function persistState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        theme: state.theme,
+        visualAlert: state.visualAlert,
+        vessels: state.vessels,
+        kettlePresets: state.kettlePresets,
+        selectedVesselId: state.selectedVesselId
+      }));
+    } catch (e) {}
+  }
+
+  // ==================== NATIVE BRIDGE HELPERS ====================
+  function syncNativeTheme() {
+    const isDark = state.theme === 'oled';
+    document.body.className = isDark ? 'theme-oled' : 'theme-washi';
+    try {
+      if (window.RikyuNative && typeof window.RikyuNative.setThemeMode === 'function') {
+        window.RikyuNative.setThemeMode(isDark);
+      }
+    } catch (e) {}
+  }
+
+  function syncKeepScreenOn(on) {
+    try {
+      if (window.RikyuNative && typeof window.RikyuNative.setKeepScreenOn === 'function') {
+        window.RikyuNative.setKeepScreenOn(Boolean(on));
+      }
+    } catch (e) {}
+  }
+
+  function triggerNativeHapticDone() {
+    try {
+      if (window.RikyuNative && typeof window.RikyuNative.hapticDone === 'function') {
+        window.RikyuNative.hapticDone();
+      }
+    } catch (e) {}
+  }
+
+  // ==================== COMBO VISUAL TIMER ALERT (5 CALM BREATHS) ====================
+  function clearVisualAlert() {
+    if (state.visualAlertTimeoutId) {
+      clearTimeout(state.visualAlertTimeoutId);
+      state.visualAlertTimeoutId = null;
+    }
+    state.visualAlertActive = false;
+    const rim = document.getElementById('visualRimOverlay');
+    if (rim) rim.classList.remove('pulsing');
+  }
+
+  function triggerVisualAlert() {
+    clearVisualAlert();
+    if (!state.visualAlert) return;
+    state.visualAlertActive = true;
+    const rim = document.getElementById('visualRimOverlay');
+    if (rim) {
+      // Force reflow so consecutive triggers restart cleanly
+      void rim.offsetWidth;
+      rim.classList.add('pulsing');
+    }
+    state.visualAlertTimeoutId = setTimeout(() => {
+      state.visualAlertActive = false;
+      state.visualAlertTimeoutId = null;
+      const overlay = document.getElementById('visualRimOverlay');
+      if (overlay) overlay.classList.remove('pulsing');
+      document.querySelectorAll('.steep-item.visual-alert-pulse').forEach(el => {
+        el.classList.remove('visual-alert-pulse');
+      });
+    }, 5600);
+  }
+
+  // ==================== WEB AUDIO GENTLE SINGING-BOWL CHIME ====================
+  let sharedAudioCtx = null;
+
+  function ensureAudioReady() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+      if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+      return sharedAudioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playGentleChime() {
+    try {
+      const ctx = ensureAudioReady();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [528, 792, 1056];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const t0 = now + idx * 0.13;
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(idx === 2 ? 0.08 : 0.16, t0 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 1.6);
+      });
+    } catch (e) {}
+  }
+
+  // ==================== WALL-CLOCK STEEP TIMER ====================
+  function clearTimerInterval() {
+    if (state.timer.intervalId) {
+      clearInterval(state.timer.intervalId);
+      state.timer.intervalId = null;
+    }
+  }
+
+  function stopTimer() {
+    clearTimerInterval();
+    clearVisualAlert();
+    state.timer = {
+      key: null,
+      totalSec: 0,
+      remainSec: 0,
+      endTimeMs: 0,
+      running: false,
+      done: false,
+      intervalId: null
+    };
+    syncKeepScreenOn(false);
+  }
+
+  function tickTimer() {
+    if (!state.timer.running) return;
+    const msLeft = state.timer.endTimeMs - Date.now();
+    const secLeft = Math.max(0, Math.ceil(msLeft / 1000));
+    if (secLeft !== state.timer.remainSec) {
+      state.timer.remainSec = secLeft;
+      if (secLeft <= 0) {
+        state.timer.remainSec = 0;
+        state.timer.running = false;
+        state.timer.done = true;
+        clearTimerInterval();
+        syncKeepScreenOn(false);
+        playGentleChime();
+        triggerNativeHapticDone();
+        triggerVisualAlert();
+      }
+      render();
+    }
+  }
+
+  function startTimer(key, sec) {
+    ensureAudioReady();
+    clearTimerInterval();
+    clearVisualAlert();
+    const now = Date.now();
+    state.timer = {
+      key: key,
+      totalSec: sec,
+      remainSec: sec,
+      endTimeMs: now + sec * 1000,
+      running: true,
+      done: false,
+      intervalId: null
+    };
+    syncKeepScreenOn(true);
+    state.timer.intervalId = setInterval(tickTimer, 200);
+    render();
+  }
+
+  function toggleTimerPause() {
+    if (!state.timer.key) return;
+    if (state.timer.done) {
+      startTimer(state.timer.key, state.timer.totalSec);
+      return;
+    }
+    if (state.timer.running) {
+      tickTimer();
+      state.timer.running = false;
+      clearTimerInterval();
+      syncKeepScreenOn(false);
+    } else {
+      ensureAudioReady();
+      state.timer.running = true;
+      state.timer.endTimeMs = Date.now() + state.timer.remainSec * 1000;
+      syncKeepScreenOn(true);
+      state.timer.intervalId = setInterval(tickTimer, 200);
+    }
+    render();
+  }
+
+  function addTenSecondsToTimer() {
+    if (!state.timer.key) return;
+    clearVisualAlert();
+    state.timer.totalSec += 10;
+    state.timer.remainSec += 10;
+    if (state.timer.done) {
+      state.timer.done = false;
+      state.timer.running = true;
+      state.timer.endTimeMs = Date.now() + state.timer.remainSec * 1000;
+      syncKeepScreenOn(true);
+      state.timer.intervalId = setInterval(tickTimer, 200);
+    } else if (state.timer.running) {
+      state.timer.endTimeMs += 10000;
+    }
+    render();
+  }
+
+  function fmtSec(s) {
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function round1(n) {
+    return (Math.round(n * 10) / 10).toFixed(1);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ==================== VESSEL & VOLUME-BASED GUARDRAIL HELPERS ====================
+  function isColdVessel(v) {
+    return v && (v.type === 'cold' || v.type === 'thermos');
+  }
+
+  function getHotVessels() {
+    const hot = state.vessels.filter(v => !isColdVessel(v));
+    return hot.length ? hot : state.vessels;
+  }
+
+  function isVesselBlockedByRule(v, rule) {
+    if (!rule) return false;
+    if (typeof rule.minMl === 'number' && v.ml < rule.minMl) return true;
+    if (typeof rule.maxMl === 'number' && v.ml > rule.maxMl) return true;
+    return false;
+  }
+
+  function pickClosestVessel(list, targetMl) {
+    if (!list.length) return null;
+    if (typeof targetMl !== 'number') return list[0];
+    return list.slice().sort((a, b) => Math.abs(a.ml - targetMl) - Math.abs(b.ml - targetMl))[0];
+  }
+
+  function getHotMethod(tea) {
+    const id = state.methodByTea[tea.id];
+    return tea.methods.find(m => m.id === id) || tea.methods[0];
+  }
+
+  function getHotStrength(tea, method) {
+    const id = state.strengthByKey[tea.id + ':' + method.id];
+    return method.strengths.find(s => s.id === id) || method.strengths[0];
+  }
+
+  function resolveHotVessel(rule, preferredMl) {
+    const candidates = getHotVessels();
+    const allowed = candidates.filter(v => !isVesselBlockedByRule(v, rule));
+    const pool = allowed.length ? allowed : candidates;
+    let active = pool.find(v => v.id === state.selectedVesselId);
+    if (!active) {
+      active = pickClosestVessel(pool, preferredMl) || pool[0];
+      if (active) state.selectedVesselId = active.id;
+    }
+    return {
+      candidates: candidates,
+      vessel: active,
+      allBlockedFallback: allowed.length === 0
+    };
+  }
+
+  function resolveColdVessel() {
+    let active = state.vessels.find(v => v.id === state.selectedVesselId);
+    if (!active) {
+      active = state.vessels.find(isColdVessel)
+        || state.vessels.slice().sort((a, b) => b.ml - a.ml)[0];
+      if (active) state.selectedVesselId = active.id;
+    }
+    return active;
+  }
+
+  function openTeaDetail(mode, teaId) {
+    state.mode = mode;
+    if (mode === 'hot') state.hotTeaId = teaId;
+    if (mode === 'cold') state.coldTeaId = teaId;
+    if (mode === 'iced') state.icedTeaId = teaId;
+    state.tempOverrideMl = null;
+
+    if (mode === 'cold') {
+      const cold = state.vessels.find(isColdVessel)
+        || state.vessels.slice().sort((a, b) => b.ml - a.ml)[0];
+      if (cold) state.selectedVesselId = cold.id;
+    } else if (mode === 'iced') {
+      const icedRule = { minMl: 120, maxMl: 300 };
+      const hot = getHotVessels();
+      const allowed = hot.filter(v => !isVesselBlockedByRule(v, icedRule));
+      const pick = pickClosestVessel(allowed.length ? allowed : hot, 150);
+      if (pick) state.selectedVesselId = pick.id;
+    } else if (mode === 'hot') {
+      const tea = HOT_TEAS.find(t => t.id === teaId);
+      const m = getHotMethod(tea);
+      const rule = {
+        minMl: m.minMl,
+        maxMl: typeof m.maxMl === 'number' ? m.maxMl : tea.maxMl
+      };
+      const hot = getHotVessels();
+      const cur = hot.find(v => v.id === state.selectedVesselId);
+      if (!cur || isVesselBlockedByRule(cur, rule) || typeof m.preferredMl === 'number') {
+        const allowed = hot.filter(v => !isVesselBlockedByRule(v, rule));
+        const pick = pickClosestVessel(allowed.length ? allowed : hot, typeof m.preferredMl === 'number' ? m.preferredMl : 150);
+        if (pick) state.selectedVesselId = pick.id;
+      }
+      if (m.defaultOverrideMl) state.tempOverrideMl = m.defaultOverrideMl;
+    }
+
+    stopTimer();
+    state.screen = 'detail';
+    render();
+    document.getElementById('appMain').scrollTop = 0;
+  }
+
+  function currentTeaTitle() {
+    if (state.mode === 'hot') return HOT_TEAS.find(t => t.id === state.hotTeaId).name;
+    if (state.mode === 'cold') return COLD_BREW_TEAS.find(t => t.id === state.coldTeaId).name + ' · Cold Brew';
+    return FLASH_ICED_TEAS.find(t => t.id === state.icedTeaId).name + ' · Kyūrei';
+  }
+
+  // Android hardware Back button handler
+  window.__handleBack = function () {
+    if (state.nav !== 'brew') {
+      state.nav = 'brew';
+      render();
+      return true;
+    }
+    if (state.screen === 'detail') {
+      stopTimer();
+      state.screen = 'home';
+      render();
+      return true;
+    }
+    return false;
+  };
+
+  // Expose a read-only test hook for verifying timer completion cleanly without waiting 60s
+  window.__rikyuFinishActiveTimerForTest = function () {
+    if (!state.timer.running) return false;
+    state.timer.endTimeMs = Date.now() - 1000;
+    tickTimer();
+    return true;
+  };
+
+  // ==================== RENDERING ====================
+  function render() {
+    syncNativeTheme();
+
+    const header = document.getElementById('appHeader');
+    const main = document.getElementById('appMain');
+    const bottom = document.getElementById('bottomNav');
+
+    // Bottom navigation
+    bottom.innerHTML = [
+      { id: 'brew', label: 'Brew' },
+      { id: 'guide', label: 'Guide' },
+      { id: 'settings', label: 'Settings' }
+    ].map(t => (
+      '<button class="nav-tab ' + (state.nav === t.id ? 'active' : '') + '" data-nav="' + t.id + '">' + t.label + '</button>'
+    )).join('');
+
+    bottom.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.onclick = () => {
+        state.nav = btn.dataset.nav;
+        state.confirmResetDefaults = false;
+        state.settingsNotice = '';
+        render();
+        main.scrollTop = 0;
+      };
+    });
+
+    const themeToggleLabel = state.theme === 'oled' ? 'Warm Washi' : 'OLED Black';
+
+    if (state.nav === 'guide') {
+      header.innerHTML =
+        '<div class="header-left"><h1 class="header-title">Kyusu &amp; Kettle Guide</h1></div>' +
+        '<div class="header-actions"><button class="btn compact" id="themeToggleBtn">' + themeToggleLabel + '</button></div>';
+      bindThemeToggle();
+      renderGuide(main);
+      return;
+    }
+
+    if (state.nav === 'settings') {
+      header.innerHTML =
+        '<div class="header-left"><h1 class="header-title">Settings</h1></div>' +
+        '<div class="header-actions"><button class="btn compact" id="themeToggleBtn">' + themeToggleLabel + '</button></div>';
+      bindThemeToggle();
+      renderSettings(main);
+      return;
+    }
+
+    if (state.screen === 'detail') {
+      header.innerHTML =
+        '<div class="header-left">' +
+          '<button class="btn compact" id="backBtn">← All Teas</button>' +
+          '<h1 class="header-title detail">' + escapeHtml(currentTeaTitle()) + '</h1>' +
+        '</div>' +
+        '<div class="header-actions">' +
+          '<button class="btn compact" id="themeToggleBtn">' + (state.theme === 'oled' ? 'Light' : 'OLED') + '</button>' +
+        '</div>';
+      document.getElementById('backBtn').onclick = () => {
+        stopTimer();
+        state.screen = 'home';
+        render();
+        main.scrollTop = 0;
+      };
+      bindThemeToggle();
+      if (state.mode === 'hot') renderHotBrew(main);
+      else if (state.mode === 'cold') renderColdBrew(main);
+      else renderFlashIcedBrew(main);
+    } else {
+      header.innerHTML =
+        '<div class="header-left">' +
+          '<img class="brand-mark" src="icon.png" alt="Rikyū icon" />' +
+          '<h1 class="header-title">Rikyū</h1>' +
+        '</div>' +
+        '<div class="header-actions">' +
+          '<button class="btn compact" id="themeToggleBtn">' + themeToggleLabel + '</button>' +
+        '</div>';
+      bindThemeToggle();
+      renderHomeGrid(main);
+    }
+  }
+
+  function bindThemeToggle() {
+    const btn = document.getElementById('themeToggleBtn');
+    if (!btn) return;
+    btn.onclick = () => {
+      state.theme = state.theme === 'oled' ? 'washi' : 'oled';
+      persistState();
+      render();
+    };
+  }
+
+  function renderHomeGrid(main) {
+    const list = state.mode === 'hot' ? HOT_TEAS : state.mode === 'cold' ? COLD_BREW_TEAS : FLASH_ICED_TEAS;
+    const intro = state.mode === 'hot'
+      ? 'Choose a tea to calculate exact gram weight, water temperature, and timed steeps.'
+      : state.mode === 'cold'
+      ? 'Mizudashi: cold fridge steep for sweet, silky, low-caffeine tea.'
+      : 'Kyūrei (hot concentrate over full ice): bold aroma and crisp iced tea ready in 2 minutes.';
+
+    main.innerHTML =
+      '<div class="mode-bar" role="tablist">' +
+        '<button class="mode-btn ' + (state.mode === 'hot' ? 'active' : '') + '" data-mode="hot">Hot Tea</button>' +
+        '<button class="mode-btn ' + (state.mode === 'cold' ? 'active' : '') + '" data-mode="cold">Cold Brew</button>' +
+        '<button class="mode-btn ' + (state.mode === 'iced' ? 'active' : '') + '" data-mode="iced">Flash-Iced</button>' +
+      '</div>' +
+      '<div class="explain-box" style="margin-top:0">' + intro + '</div>' +
+      '<div class="tea-grid">' +
+        list.map(t => (
+          '<button class="tea-tile" data-teaid="' + t.id + '">' +
+            '<span class="tea-name">' + escapeHtml(t.name) + '</span>' +
+            '<span class="tea-jp">' + escapeHtml(t.jp) + '</span>' +
+            '<span class="tea-blurb">' + escapeHtml(t.shortDesc) + '</span>' +
+            '<span class="tea-meta">' + escapeHtml(t.cardMeta) + '</span>' +
+          '</button>'
+        )).join('') +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-kicker" style="margin-bottom:5px"><span>Two Authentic Strength Standards</span></div>' +
+        '<div style="font-size:0.8rem;line-height:1.46;color:var(--ink-dim)">' +
+          '<strong>Everyday (Nihoncha):</strong> Balanced, clean, economical daily cup.<br/>' +
+          '<strong>Kyoto Strong (Ippodo):</strong> Heavier leaf dose, same water temp &amp; steep times—intense restaurant-style cup.' +
+        '</div>' +
+      '</div>';
+
+    main.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.onclick = () => {
+        state.mode = btn.dataset.mode;
+        render();
+      };
+    });
+    main.querySelectorAll('[data-teaid]').forEach(btn => {
+      btn.onclick = () => openTeaDetail(state.mode, btn.dataset.teaid);
+    });
+  }
+
+  function renderVolumeOverrideRow(savedMl, currentMl, step, min, max) {
+    const isOverridden = currentMl !== savedMl;
+    return (
+      '<div class="vol-adjust">' +
+        '<div>' +
+          '<div style="font-size:0.82rem;font-weight:700;color:var(--ink)">Water Volume</div>' +
+          '<div style="font-size:0.74rem;color:' + (isOverridden ? 'var(--accent-ink)' : 'var(--ink-muted)') + '">' +
+            (isOverridden ? ('Temporary: ' + currentMl + ' mL (saved: ' + savedMl + ' mL)') : 'Using saved default') +
+          '</div>' +
+        '</div>' +
+        '<div class="vol-stepper">' +
+          (isOverridden ? '<button class="btn compact" data-volreset="1">Reset</button>' : '') +
+          '<button class="step-btn" data-volstep="-' + step + '" data-vmin="' + min + '" data-vmax="' + max + '" data-cur="' + currentMl + '">−' + step + '</button>' +
+          '<span class="vol-readout" data-testid="volume-readout">' + currentMl + ' mL</span>' +
+          '<button class="step-btn" data-volstep="' + step + '" data-vmin="' + min + '" data-vmax="' + max + '" data-cur="' + currentMl + '">+' + step + '</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderSteepsList(steeps, prefix) {
+    return (
+      '<div class="steep-list">' +
+        steeps.map((st, idx) => {
+          const key = prefix + ':s' + idx;
+          const isThis = state.timer.key === key;
+          const pct = (isThis && state.timer.totalSec > 0)
+            ? Math.max(0, (state.timer.remainSec / state.timer.totalSec) * 100)
+            : 100;
+          const pulseClass = (isThis && state.timer.done && state.visualAlertActive) ? ' visual-alert-pulse' : '';
+          return (
+            '<div class="steep-item ' + (isThis && state.timer.running ? 'running' : '') + (isThis && state.timer.done ? ' done' : '') + pulseClass + '" data-steep-idx="' + idx + '">' +
+              '<div class="steep-head">' +
+                '<span class="steep-title">' + escapeHtml(st.label) + '</span>' +
+                '<span class="steep-temp">' + escapeHtml(st.temp) + '</span>' +
+              '</div>' +
+              '<div class="steep-note"><strong>' + escapeHtml(st.timeText) + '.</strong> ' + escapeHtml(st.note) + '</div>' +
+              (isThis
+                ? (
+                  '<div class="timer-bar-bg"><div class="timer-bar-fill" style="width:' + pct + '%"></div></div>' +
+                  '<div class="timer-row">' +
+                    '<span class="timer-digits" data-testid="timer-digits">' + (state.timer.done ? '0:00 · Pour!' : fmtSec(state.timer.remainSec)) + '</span>' +
+                    '<div class="timer-btns">' +
+                      '<button class="btn compact solid" data-tpause="1">' + (state.timer.done ? 'Restart' : state.timer.running ? 'Pause' : 'Resume') + '</button>' +
+                      '<button class="btn compact" data-tplus10="1">+10s</button>' +
+                      '<button class="btn compact" data-tstop="1">Reset</button>' +
+                    '</div>' +
+                  '</div>'
+                )
+                : (
+                  '<div class="timer-row"><div class="timer-btns">' +
+                    st.timers.map(t => (
+                      '<button class="btn compact accent" data-tstart="' + key + '" data-tsec="' + t.sec + '">Timer · ' + escapeHtml(t.label) + '</button>'
+                    )).join('') +
+                  '</div></div>'
+                )) +
+            '</div>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function renderHotBrew(main) {
+    const tea = HOT_TEAS.find(t => t.id === state.hotTeaId);
+    const method = getHotMethod(tea);
+    const strength = getHotStrength(tea, method);
+
+    let volumeMl = 150;
+    let grams = 0;
+    let vesselLabel = '';
+    let vesselCardHtml = '';
+    const guardrails = [];
+    if (tea.guardrail) guardrails.push(tea.guardrail);
+
+    if (tea.isBowl) {
+      const presetKey = tea.id + ':' + method.id;
+      const savedPresetId = state.bowlPresetByMethod[presetKey];
+      const preset = method.bowlPresets.find(p => p.id === savedPresetId) || method.bowlPresets[0];
+      volumeMl = state.tempOverrideMl !== null ? state.tempOverrideMl : preset.ml;
+      vesselLabel = 'Chawan (' + volumeMl + ' mL)';
+      grams = (volumeMl === preset.ml)
+        ? preset.fixedGramsAtDefault
+        : (volumeMl / preset.ml) * preset.fixedGramsAtDefault;
+
+      vesselCardHtml =
+        '<div class="card">' +
+          '<div class="card-kicker"><span>Bowl (Chawan) &amp; Water Volume</span></div>' +
+          '<div class="vessel-grid">' +
+            method.bowlPresets.map(p => (
+              '<button class="vessel-pill ' + (p.id === preset.id ? 'active' : '') + '" data-bowl="' + p.id + '">' + escapeHtml(p.name) + '</button>'
+            )).join('') +
+          '</div>' +
+          renderVolumeOverrideRow(preset.ml, volumeMl, 10, 20, 120) +
+        '</div>';
+    } else {
+      const rule = {
+        minMl: method.minMl,
+        maxMl: typeof method.maxMl === 'number' ? method.maxMl : tea.maxMl
+      };
+      const resolved = resolveHotVessel(rule, method.preferredMl);
+      const vessel = resolved.vessel;
+      volumeMl = state.tempOverrideMl !== null ? state.tempOverrideMl : vessel.ml;
+      vesselLabel = vessel.name;
+      grams = volumeMl / strength.mlPerGram;
+
+      if (resolved.allBlockedFallback && typeof rule.maxMl === 'number') {
+        guardrails.push('Your saved vessels are larger than ' + rule.maxMl + ' mL—use the temporary water-volume controls below to pour a smaller amount.');
+      }
+      if (strength.expensiveThresholdG && parseFloat(round1(grams)) >= strength.expensiveThresholdG) {
+        guardrails.push('Expensive! ' + round1(grams) + ' g of leaf for ' + volumeMl + ' mL. Kyoto Strong is usually best suited to smaller pots unless serving a group.');
+      }
+      if (tea.id === 'gyokuro' && method.id === 'style-c' && volumeMl === 80) {
+        guardrails.push('Style C fills a small pot only to 80 mL for an espresso-sized syrupy shot (10.0 g).');
+      }
+
+      vesselCardHtml =
+        '<div class="card">' +
+          '<div class="card-kicker"><span>Vessel</span><span style="text-transform:none;letter-spacing:0;font-weight:500">Edit vessels in Settings</span></div>' +
+          '<div class="vessel-grid">' +
+            resolved.candidates.map(v => {
+              const isBlocked = !resolved.allBlockedFallback && isVesselBlockedByRule(v, rule);
+              return '<button class="vessel-pill ' + (v.id === vessel.id ? 'active' : '') + (isBlocked ? ' blocked' : '') + '" data-vessel="' + v.id + '"' + (isBlocked ? ' disabled' : '') + '>' + escapeHtml(v.name) + ' · ' + v.ml + ' mL</button>';
+            }).join('') +
+          '</div>' +
+          renderVolumeOverrideRow(vessel.ml, volumeMl, 10, 40, 500) +
+        '</div>';
+    }
+
+    main.innerHTML =
+      '<div class="hero-card">' +
+        '<div class="hero-metrics">' +
+          '<div class="metric-box">' +
+            '<span class="metric-lbl">Tea Leaves</span>' +
+            '<span class="metric-val primary" data-testid="dose-grams">' + round1(grams) + ' g</span>' +
+            '<span class="metric-sub">' + escapeHtml(strength.ratioLabel) + '</span>' +
+          '</div>' +
+          '<div class="metric-box">' +
+            '<span class="metric-lbl">Water</span>' +
+            '<span class="metric-val" data-testid="hero-ml">' + volumeMl + ' mL</span>' +
+            '<span class="metric-sub">' + escapeHtml(vesselLabel) + '</span>' +
+          '</div>' +
+          '<div class="metric-box">' +
+            '<span class="metric-lbl">Temp</span>' +
+            '<span class="metric-val">' + escapeHtml(method.kettleSummary) + '</span>' +
+            '<span class="metric-sub">' + (tea.isBowl ? 'Bowl water' : 'Target') + '</span>' +
+          '</div>' +
+        '</div>' +
+        guardrails.map(g => '<div class="callout" data-testid="guardrail">' + escapeHtml(g) + '</div>').join('') +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Method &amp; Style</span></div>' +
+        '<div class="' + (tea.methods.length === 2 ? 'seg-row' : 'seg-col') + '">' +
+          tea.methods.map(m => (
+            '<button class="seg-btn ' + (m.id === method.id ? 'active' : '') + '" data-method="' + m.id + '">' +
+              '<span class="seg-title">' + escapeHtml(m.name) + '</span>' +
+              '<span class="seg-sub">' + escapeHtml(m.sub) + '</span>' +
+            '</button>'
+          )).join('') +
+        '</div>' +
+        '<div class="explain-box">' + escapeHtml(method.desc) + '</div>' +
+        (method.strengths.length > 1
+          ? (
+            '<div class="card-kicker" style="margin-top:13px"><span>Strength Tier</span></div>' +
+            '<div class="seg-row">' +
+              method.strengths.map(s => (
+                '<button class="seg-btn ' + (s.id === strength.id ? 'active' : '') + '" data-strength="' + s.id + '">' +
+                  '<span class="seg-title">' + escapeHtml(s.name) + '</span>' +
+                  '<span class="seg-sub">' + escapeHtml(s.sub) + '</span>' +
+                '</button>'
+              )).join('') +
+            '</div>' +
+            '<div class="explain-box">' + escapeHtml(strength.desc) + '</div>'
+          )
+          : '') +
+      '</div>' +
+
+      vesselCardHtml +
+
+      '<div class="card">' +
+        '<div class="card-kicker">' +
+          '<span>Brewing Steps &amp; Steep Timers</span>' +
+          (state.timer.running ? '<span class="awake-chip">Screen awake</span>' : '') +
+        '</div>' +
+        '<div class="callout info" style="margin-top:0;margin-bottom:10px">' +
+          '<strong>Prep:</strong> ' + escapeHtml(method.prep) + '<br/>' +
+          '<strong>Water:</strong> ' + escapeHtml(method.tempDetail) +
+        '</div>' +
+        renderSteepsList(method.steeps, tea.id + ':' + method.id) +
+      '</div>';
+
+    main.querySelectorAll('[data-method]').forEach(btn => {
+      btn.onclick = () => {
+        state.methodByTea[tea.id] = btn.dataset.method;
+        const nm = tea.methods.find(x => x.id === btn.dataset.method);
+        state.tempOverrideMl = nm.defaultOverrideMl || null;
+        if (!tea.isBowl) {
+          const rule = {
+            minMl: nm.minMl,
+            maxMl: typeof nm.maxMl === 'number' ? nm.maxMl : tea.maxMl
+          };
+          const hot = getHotVessels();
+          const cur = hot.find(v => v.id === state.selectedVesselId);
+          if (!cur || isVesselBlockedByRule(cur, rule) || typeof nm.preferredMl === 'number') {
+            const allowed = hot.filter(v => !isVesselBlockedByRule(v, rule));
+            const pick = pickClosestVessel(allowed.length ? allowed : hot, nm.preferredMl);
+            if (pick) state.selectedVesselId = pick.id;
+          }
+        }
+        stopTimer();
+        render();
+      };
+    });
+
+    main.querySelectorAll('[data-strength]').forEach(btn => {
+      btn.onclick = () => {
+        state.strengthByKey[tea.id + ':' + method.id] = btn.dataset.strength;
+        render();
+      };
+    });
+
+    main.querySelectorAll('[data-bowl]').forEach(btn => {
+      btn.onclick = () => {
+        state.bowlPresetByMethod[tea.id + ':' + method.id] = btn.dataset.bowl;
+        state.tempOverrideMl = null;
+        render();
+      };
+    });
+
+    wireVesselAndTimers(main);
+  }
+
+  function renderColdBrew(main) {
+    const tea = COLD_BREW_TEAS.find(t => t.id === state.coldTeaId);
+    const strength = tea.strengths.find(s => s.id === state.strengthByKey[tea.id]) || tea.strengths[0];
+    const vessel = resolveColdVessel();
+    const volumeMl = state.tempOverrideMl !== null ? state.tempOverrideMl : vessel.ml;
+    const grams = (volumeMl / 450) * strength.gramsPer450;
+
+    main.innerHTML =
+      '<div class="hero-card">' +
+        '<div class="hero-metrics">' +
+          '<div class="metric-box">' +
+            '<span class="metric-lbl">Tea Leaves</span>' +
+            '<span class="metric-val primary" data-testid="dose-grams">' + round1(grams) + ' g</span>' +
+            '<span class="metric-sub">' + escapeHtml(strength.ratioLabel) + '</span>' +
+          '</div>' +
+          '<div class="metric-box">' +
+            '<span class="metric-lbl">Cold Water</span>' +
+            '<span class="metric-val" data-testid="hero-ml">' + volumeMl + ' mL</span>' +
+            '<span class="metric-sub">' + escapeHtml(vessel.name) + '</span>' +
+          '</div>' +
+          '<div class="metric-box">' +
+            '<span class="metric-lbl">Fridge</span>' +
+            '<span class="metric-val">' + escapeHtml(tea.fridgeShort) + '</span>' +
+            '<span class="metric-sub">Chill steep</span>' +
+          '</div>' +
+        '</div>' +
+        (tea.guardrail ? '<div class="callout" data-testid="guardrail">' + escapeHtml(tea.guardrail) + '</div>' : '') +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Cold-Brew Strength</span></div>' +
+        '<div class="seg-row">' +
+          tea.strengths.map(s => {
+            const previewG = round1((volumeMl / 450) * s.gramsPer450);
+            return (
+              '<button class="seg-btn ' + (s.id === strength.id ? 'active' : '') + '" data-cbstr="' + s.id + '">' +
+                '<span class="seg-title">' + escapeHtml(s.name) + '</span>' +
+                '<span class="seg-sub">' + previewG + ' g in ' + volumeMl + ' mL</span>' +
+              '</button>'
+            );
+          }).join('') +
+        '</div>' +
+        '<div class="explain-box">' + escapeHtml(strength.desc) + '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Vessel</span><span style="text-transform:none;letter-spacing:0;font-weight:500">Edit vessels in Settings</span></div>' +
+        '<div class="vessel-grid">' +
+          state.vessels.map(v => (
+            '<button class="vessel-pill ' + (v.id === vessel.id ? 'active' : '') + '" data-vessel="' + v.id + '">' + escapeHtml(v.name) + ' · ' + v.ml + ' mL</button>'
+          )).join('') +
+        '</div>' +
+        renderVolumeOverrideRow(vessel.ml, volumeMl, 25, 100, 1200) +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>How to Cold Brew (Mizudashi)</span></div>' +
+        '<div class="steep-item">' +
+          '<div class="steep-head">' +
+            '<span class="steep-title">Fridge Steep Window</span>' +
+            '<span class="steep-temp">' + escapeHtml(tea.fridgeTime) + '</span>' +
+          '</div>' +
+          '<div class="steep-note">' +
+            'Add <strong>' + round1(grams) + ' g</strong> dry leaves and <strong>' + volumeMl + ' mL</strong> cold water to the vessel, seal, swirl gently, refrigerate for <strong>' + escapeHtml(tea.fridgeTime) + '</strong>, then strain out the leaves and drink within 24 hours.' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    main.querySelectorAll('[data-cbstr]').forEach(btn => {
+      btn.onclick = () => {
+        state.strengthByKey[tea.id] = btn.dataset.cbstr;
+        render();
+      };
+    });
+    wireVesselAndTimers(main);
+  }
+
+  function renderFlashIcedBrew(main) {
+    const tea = FLASH_ICED_TEAS.find(t => t.id === state.icedTeaId);
+    const method = tea.methods.find(m => m.id === state.methodByTea[tea.id]) || tea.methods[0];
+    const icedRule = { minMl: 120, maxMl: 300 };
+    const resolved = resolveHotVessel(icedRule, 150);
+    const vessel = resolved.vessel;
+    const volumeMl = state.tempOverrideMl !== null ? state.tempOverrideMl : vessel.ml;
+    const grams = volumeMl / method.mlPerGram;
+
+    main.innerHTML =
+      '<div class="hero-card">' +
+        '<div class="hero-metrics">' +
+          '<div class="metric-box">' +
+            '<span class="metric-lbl">Tea Leaves</span>' +
+            '<span class="metric-val primary" data-testid="dose-grams">' + round1(grams) + ' g</span>' +
+            '<span class="metric-sub">' + escapeHtml(method.ratioLabel) + '</span>' +
+          '</div>' +
+          '<div class="metric-box">' +
+            '<span class="metric-lbl">Hot Water</span>' +
+            '<span class="metric-val" data-testid="hero-ml">' + volumeMl + ' mL</span>' +
+            '<span class="metric-sub">' + escapeHtml(vessel.name) + '</span>' +
+          '</div>' +
+          '<div class="metric-box">' +
+            '<span class="metric-lbl">Kettle</span>' +
+            '<span class="metric-val">' + escapeHtml(method.kettleSummary) + '</span>' +
+            '<span class="metric-sub">Over full ice</span>' +
+          '</div>' +
+        '</div>' +
+        (resolved.allBlockedFallback
+          ? '<div class="callout" data-testid="guardrail">Flash-iced works best with a 150–250 mL hot concentrate poured over a full glass of ice—adjust the water volume below if needed.</div>'
+          : '') +
+      '</div>' +
+
+      (tea.methods.length > 1
+        ? (
+          '<div class="card">' +
+            '<div class="card-kicker"><span>Flash-Iced Style</span></div>' +
+            '<div class="seg-row">' +
+              tea.methods.map(m => (
+                '<button class="seg-btn ' + (m.id === method.id ? 'active' : '') + '" data-fimethod="' + m.id + '">' +
+                  '<span class="seg-title">' + escapeHtml(m.name) + '</span>' +
+                  '<span class="seg-sub">' + escapeHtml(m.sub) + '</span>' +
+                '</button>'
+              )).join('') +
+            '</div>' +
+            '<div class="explain-box">' + escapeHtml(method.desc) + '</div>' +
+          '</div>'
+        )
+        : '<div class="explain-box" style="margin-top:0">' + escapeHtml(method.desc) + '</div>') +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Kyusu (150–250 mL → 1 Full Iced Glass)</span></div>' +
+        '<div class="vessel-grid">' +
+          resolved.candidates.map(v => {
+            const isBlocked = !resolved.allBlockedFallback && isVesselBlockedByRule(v, icedRule);
+            return '<button class="vessel-pill ' + (v.id === vessel.id ? 'active' : '') + (isBlocked ? ' blocked' : '') + '" data-vessel="' + v.id + '"' + (isBlocked ? ' disabled' : '') + '>' + escapeHtml(v.name) + ' · ' + v.ml + ' mL</button>';
+          }).join('') +
+        '</div>' +
+        renderVolumeOverrideRow(vessel.ml, volumeMl, 10, 100, 350) +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker">' +
+          '<span>Flash-Iced Step &amp; Timer</span>' +
+          (state.timer.running ? '<span class="awake-chip">Screen awake</span>' : '') +
+        '</div>' +
+        '<div class="callout info" style="margin-top:0;margin-bottom:10px"><strong>Prep:</strong> ' + escapeHtml(method.prep) + '</div>' +
+        renderSteepsList(method.steeps, tea.id + ':' + method.id) +
+      '</div>';
+
+    main.querySelectorAll('[data-fimethod]').forEach(btn => {
+      btn.onclick = () => {
+        state.methodByTea[tea.id] = btn.dataset.fimethod;
+        stopTimer();
+        render();
+      };
+    });
+    wireVesselAndTimers(main);
+  }
+
+  function wireVesselAndTimers(main) {
+    main.querySelectorAll('[data-vessel]').forEach(btn => {
+      btn.onclick = () => {
+        state.selectedVesselId = btn.dataset.vessel;
+        state.tempOverrideMl = null;
+        persistState();
+        render();
+      };
+    });
+    main.querySelectorAll('[data-volstep]').forEach(btn => {
+      btn.onclick = () => {
+        const delta = parseInt(btn.dataset.volstep, 10);
+        const cur = parseInt(btn.dataset.cur, 10);
+        const min = parseInt(btn.dataset.vmin, 10);
+        const max = parseInt(btn.dataset.vmax, 10);
+        state.tempOverrideMl = Math.max(min, Math.min(max, cur + delta));
+        render();
+      };
+    });
+    const resetBtn = main.querySelector('[data-volreset]');
+    if (resetBtn) {
+      resetBtn.onclick = () => {
+        state.tempOverrideMl = null;
+        render();
+      };
+    }
+    main.querySelectorAll('[data-tstart]').forEach(btn => {
+      btn.onclick = () => startTimer(btn.dataset.tstart, parseInt(btn.dataset.tsec, 10));
+    });
+    const pauseBtn = main.querySelector('[data-tpause]');
+    if (pauseBtn) pauseBtn.onclick = toggleTimerPause;
+    const plusBtn = main.querySelector('[data-tplus10]');
+    if (plusBtn) plusBtn.onclick = addTenSecondsToTimer;
+    const stopBtn = main.querySelector('[data-tstop]');
+    if (stopBtn) stopBtn.onclick = () => { stopTimer(); render(); };
+  }
+
+  function renderGuide(main) {
+    main.innerHTML =
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Universal Kyusu Habits</span></div>' +
+        '<div class="guide-list">' +
+          '<div><strong>1. Do not stir or agitate:</strong> Never stir, swirl, or shake the leaves while steeping.</div>' +
+          '<div><strong>2. Last drop (Saigo no itteki):</strong> Always decant completely down to the very last drop so wet leaves never sit in a puddle between rounds.</div>' +
+          '<div><strong>3. Lid ajar between steeps:</strong> Leave the lid off or slightly ajar between infusions so trapped steam does not keep cooking the damp leaves.</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Kettle Presets &amp; Cooling Rule</span></div>' +
+        '<div class="vessel-grid" style="margin-bottom:10px">' +
+          state.kettlePresets.map(t => '<span class="vessel-pill" style="cursor:default">' + t + ' °F</span>').join('') +
+        '</div>' +
+        '<div class="guide-list">' +
+          '<div><strong>Cooling rule of thumb:</strong> Pouring hot water into a room-temperature cup or pitcher drops the temperature roughly <strong>10 to 15 °F per transfer</strong>. Verify with an instant-read thermometer.</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>How to Read the Two Strengths</span></div>' +
+        '<div class="guide-list">' +
+          '<div>Several Japanese teas list two authentic strength standards. Both use the exact same water temperature and steep times, changing only the gram weight of the leaves:</div>' +
+          '<div><strong>Everyday Japanese Standard (Nihoncha / Tea Instructor):</strong> Balanced, clean, economical, and meant for full mugs or casual daily drinking.</div>' +
+          '<div><strong>Kyoto Tasting-Room Standard (Ippodo):</strong> Much heavier leaf dose for an intense, punchy, restaurant-style cup. Best suited to smaller pots unless you are serving a group.</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Cold Brew vs. Flash-Iced</span></div>' +
+        '<div class="guide-list">' +
+          '<div><strong>Cold Brew (Mizudashi):</strong> Overnight or 3–8 hour fridge steep pulls out sweet amino acids while leaving almost all bitterness and most caffeine behind.</div>' +
+          '<div><strong>Flash-Iced (Kyūrei):</strong> Ready in 2 minutes—strong hot concentrate poured over a glass packed full of ice for loud aroma, crisp refreshment, and full caffeine.</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderSettings(main) {
+    main.innerHTML =
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Appearance</span></div>' +
+        '<div class="seg-row">' +
+          '<button class="seg-btn ' + (state.theme === 'oled' ? 'active' : '') + '" id="pickOledBtn">' +
+            '<span class="seg-title">OLED Black · Tokoname</span>' +
+            '<span class="seg-sub">Pure #000000 dark mode</span>' +
+          '</button>' +
+          '<button class="seg-btn ' + (state.theme === 'washi' ? 'active' : '') + '" id="pickWashiBtn">' +
+            '<span class="seg-title">Light · Warm Washi</span>' +
+            '<span class="seg-sub">Warm Japanese paper light mode</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Steep Timer Alerts</span></div>' +
+        '<div class="seg-row">' +
+          '<button class="seg-btn ' + (state.visualAlert ? 'active' : '') + '" id="visualAlertOnBtn">' +
+            '<span class="seg-title">Visual Pulse: On</span>' +
+            '<span class="seg-sub">Steep card &amp; rim glow 5 times when done</span>' +
+          '</button>' +
+          '<button class="seg-btn ' + (!state.visualAlert ? 'active' : '') + '" id="visualAlertOffBtn">' +
+            '<span class="seg-title">Visual Pulse: Off</span>' +
+            '<span class="seg-sub">Audio chime &amp; haptic only</span>' +
+          '</button>' +
+        '</div>' +
+        '<div style="font-size:0.76rem;color:var(--ink-dim);margin-top:8px;line-height:1.42">Helpful when your phone media volume is turned down—pulses gently without dimming text readability.</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' +
+          '<button class="btn compact accent" id="testChimeBtn">Test Timer Alert</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Saved Vessels</span></div>' +
+        '<div style="font-size:0.77rem;color:var(--ink-dim);margin-bottom:9px;line-height:1.42">Tip: Enter each pot’s usable brewing volume (usually ~15% less than brim-full capacity). Rename, edit, or add your own anytime.</div>' +
+        '<div id="vesselEditor">' +
+          state.vessels.map((v, i) => (
+            '<div class="vessel-edit-row">' +
+              '<input class="field" data-vname="' + i + '" value="' + escapeHtml(v.name) + '" aria-label="Vessel name" />' +
+              '<input class="field mono" type="text" inputmode="numeric" data-vml="' + i + '" value="' + v.ml + '" aria-label="Vessel capacity in mL" />' +
+              '<span style="font-size:0.78rem;color:var(--ink-muted)">mL</span>' +
+              (state.vessels.length > 1
+                ? '<button class="btn compact" data-vdel="' + i + '" aria-label="Remove vessel">Remove</button>'
+                : '') +
+            '</div>'
+          )).join('') +
+        '</div>' +
+        '<button class="btn compact accent" id="addVesselBtn" style="margin-top:4px">+ Add Vessel</button>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Electric Kettle Presets (°F)</span></div>' +
+        '<div style="font-size:0.78rem;color:var(--ink-dim);margin-bottom:8px">Comma-separated preset temperatures shown in the Guide:</div>' +
+        '<input class="field mono" style="text-align:left" id="kettleInput" value="' + state.kettlePresets.join(', ') + '" aria-label="Kettle presets" />' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<div class="card-kicker"><span>Reset Equipment</span></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+          (state.confirmResetDefaults
+            ? '<button class="btn compact danger" id="confirmResetBtn">Tap Again to Reset All Defaults</button>' +
+              '<button class="btn compact" id="cancelResetBtn">Cancel</button>'
+            : '<button class="btn compact" id="askResetBtn">Reset Equipment Defaults</button>') +
+        '</div>' +
+        (state.settingsNotice ? '<div class="status-toast">' + escapeHtml(state.settingsNotice) + '</div>' : '') +
+      '</div>';
+
+    document.getElementById('pickOledBtn').onclick = () => {
+      state.theme = 'oled';
+      persistState();
+      render();
+    };
+    document.getElementById('pickWashiBtn').onclick = () => {
+      state.theme = 'washi';
+      persistState();
+      render();
+    };
+
+    document.getElementById('visualAlertOnBtn').onclick = () => {
+      state.visualAlert = true;
+      persistState();
+      render();
+    };
+    document.getElementById('visualAlertOffBtn').onclick = () => {
+      state.visualAlert = false;
+      clearVisualAlert();
+      persistState();
+      render();
+    };
+
+    main.querySelectorAll('[data-vname]').forEach(inp => {
+      inp.onchange = () => {
+        const idx = parseInt(inp.dataset.vname, 10);
+        state.vessels[idx].name = inp.value.trim() || 'Vessel';
+        persistState();
+      };
+    });
+
+    main.querySelectorAll('[data-vml]').forEach(inp => {
+      inp.onfocus = () => {
+        inp.dataset.prev = inp.value;
+        inp.placeholder = inp.value;
+        inp.value = '';
+      };
+      inp.onblur = () => {
+        const idx = parseInt(inp.dataset.vml, 10);
+        const parsed = parseInt(inp.value.replace(/[^0-9]/g, ''), 10);
+        if (!isNaN(parsed) && parsed >= 20 && parsed <= 2000) {
+          state.vessels[idx].ml = parsed;
+          inp.value = String(parsed);
+          persistState();
+        } else {
+          inp.value = inp.dataset.prev || String(state.vessels[idx].ml);
+        }
+      };
+    });
+
+    main.querySelectorAll('[data-vdel]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = parseInt(btn.dataset.vdel, 10);
+        if (state.vessels.length > 1) {
+          state.vessels.splice(idx, 1);
+          persistState();
+          render();
+        }
+      };
+    });
+
+    document.getElementById('addVesselBtn').onclick = () => {
+      state.vessels.push({ id: 'v-' + Date.now(), name: 'Custom kyusu', ml: 200, type: 'kyusu' });
+      persistState();
+      render();
+    };
+
+    document.getElementById('kettleInput').onchange = (e) => {
+      const nums = e.target.value
+        .split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => !isNaN(n) && n >= 100 && n <= 212);
+      if (nums.length) {
+        state.kettlePresets = nums;
+        persistState();
+        state.settingsNotice = 'Kettle presets saved.';
+        render();
+      }
+    };
+
+    document.getElementById('testChimeBtn').onclick = () => {
+      playGentleChime();
+      triggerNativeHapticDone();
+      triggerVisualAlert();
+      state.settingsNotice = state.visualAlert
+        ? 'Played chime and visual pulse preview.'
+        : 'Played steep completion chime.';
+      render();
+    };
+
+    const askReset = document.getElementById('askResetBtn');
+    if (askReset) {
+      askReset.onclick = () => {
+        state.confirmResetDefaults = true;
+        render();
+      };
+    }
+    const cancelReset = document.getElementById('cancelResetBtn');
+    if (cancelReset) {
+      cancelReset.onclick = () => {
+        state.confirmResetDefaults = false;
+        render();
+      };
+    }
+    const confirmReset = document.getElementById('confirmResetBtn');
+    if (confirmReset) {
+      confirmReset.onclick = () => {
+        state.vessels = cloneDefaults(DEFAULT_VESSELS);
+        state.kettlePresets = DEFAULT_KETTLE_PRESETS.slice();
+        state.selectedVesselId = DEFAULT_VESSELS[0].id;
+        state.tempOverrideMl = null;
+        state.confirmResetDefaults = false;
+        state.settingsNotice = 'Equipment defaults restored.';
+        persistState();
+        render();
+      };
+    }
+  }
+
+  // Keep timers synced immediately if returning from brief screen dim/switch
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.timer.running) {
+      tickTimer();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
