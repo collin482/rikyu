@@ -3,6 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" id="metaThemeColor" content="#000000" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Rikyū" />
+<meta name="description" content="100% offline, zero-permission orthodox Japanese and Chinese jasmine tea brewing companion with live ratio math, steep timers, and switchable OLED Black and Warm Washi Paper themes." />
+<meta property="og:title" content="Rikyū — Orthodox Tea Brewing Companion" />
+<meta property="og:description" content="100% offline, zero-permission Japanese &amp; Chinese jasmine tea brewing app with exact tea-house ratios, built-in steep timers, and OLED Black &amp; Warm Washi Paper themes." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://collin482.github.io/rikyu/" />
+<meta property="og:image" content="https://collin482.github.io/rikyu/social-preview.png" />
+<link rel="icon" type="image/png" href="icon.png" />
 <title>Rikyū</title>
 <style>
   :root {
@@ -1588,6 +1599,8 @@
   function syncNativeTheme() {
     const isDark = state.theme === 'oled';
     document.body.className = isDark ? 'theme-oled' : 'theme-washi';
+    const metaTheme = document.getElementById('metaThemeColor');
+    if (metaTheme) metaTheme.setAttribute('content', isDark ? '#000000' : '#f6f1e7');
     try {
       if (window.RikyuNative && typeof window.RikyuNative.setThemeMode === 'function') {
         window.RikyuNative.setThemeMode(isDark);

@@ -1,0 +1,73 @@
+name: Deploy Live Web App to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'app/src/main/assets/**'
+      - 'docs/apple-touch-icon.png'
+      - 'docs/icon-512.png'
+      - 'docs/social-preview.png'
+      - 'docs/pwa/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare static PWA site
+        run: |
+          mkdir -p _site
+          cp app/src/main/assets/index.html _site/index.html
+          cp app/src/main/assets/icon.png _site/icon.png
+          cp docs/apple-touch-icon.png _site/apple-touch-icon.png
+          cp docs/icon-512.png _site/icon-512.png
+          cp docs/social-preview.png _site/social-preview.png
+          cp docs/pwa/manifest.webmanifest _site/manifest.webmanifest
+          cp docs/pwa/sw.js _site/sw.js
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("_site/index.html")
+          html = p.read_text(encoding="utf-8")
+          head_inject = (
+              '<link rel="manifest" href="manifest.webmanifest" />\n'
+              '<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />\n'
+              '</head>'
+          )
+          sw_inject = (
+              '<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {'
+              ' navigator.serviceWorker.register("./sw.js").catch(function () {}); }</script>\n'
+              '</body>'
+          )
+          assert "</head>" in html and "</body>" in html
+          html = html.replace("</head>", head_inject, 1).replace("</body>", sw_inject, 1)
+          p.write_text(html, encoding="utf-8")
+          PY
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -6,6 +6,8 @@ on:
     paths-ignore:
       - 'README.md'
       - 'AGENTS.md'
+      - 'docs/**'
+      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -102,12 +104,21 @@ jobs:
             echo "Verified: APK signature is valid."
           fi
 
+      - name: Generate SHA-256 checksum
+        if: steps.signing.outputs.signed == 'true'
+        run: |
+          (cd dist && sha256sum "$(basename "$APK_PATH")" > "$(basename "$APK_PATH").sha256")
+          cat "${APK_PATH}.sha256"
+          echo "SHA_PATH=${APK_PATH}.sha256" >> "$GITHUB_ENV"
+
       - name: Upload Signed APK Artifact
         if: steps.signing.outputs.signed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Rikyu-${{ env.RELEASE_TAG }}
-          path: ${{ env.APK_PATH }}
+          path: |
+            ${{ env.APK_PATH }}
+            ${{ env.SHA_PATH }}
           retention-days: 30
 
       - name: Publish Signed APK to GitHub Releases
@@ -115,6 +126,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$RELEASE_TAG" "$APK_PATH" \
+          APK_SHA=$(awk '{print $1}' "$SHA_PATH")
+          NOTES=$(printf 'Signed release APK built automatically on commit %s. Orthodox Japanese & Chinese jasmine tea brewing, live ratio math, built-in steep timers with configurable visual pulse alert, switchable OLED Black & Warm Washi Paper themes, zero permissions, 100%% offline.\n\n**APK SHA-256:** `%s`' "${GITHUB_SHA::7}" "$APK_SHA")
+          gh release create "$RELEASE_TAG" "$APK_PATH" "$SHA_PATH" \
             --title "Rikyū $RELEASE_TAG" \
-            --notes "Signed release APK built automatically on commit ${GITHUB_SHA::7}. Orthodox Japanese & Chinese jasmine tea brewing, live ratio math, built-in steep timers with configurable visual pulse alert, switchable OLED Black & Warm Washi Paper themes, zero permissions, 100% offline."
+            --notes "$NOTES"
