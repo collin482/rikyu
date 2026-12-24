@@ -246,20 +246,20 @@ async function run() {
   assert.equal(await getDose(page), '3.0 g');
   ok('Temporary volume override recalculates live and resets cleanly without overwriting default');
 
-  // 12. Steep Timer + Combo Visual Timer Alert (Card + Rim Pulse) + Settings Off toggle
+  // 12. Steep Timer + Steep Card Visual Alert (no screen-rim overlay) + Settings Off toggle
   await page.locator('[data-tstart]').first().click();
   assert.equal(await page.locator('[data-testid="timer-digits"]').isVisible(), true);
   assert.equal(await page.locator('.awake-chip').isVisible(), true);
   assert.equal(await page.evaluate(() => window.__nativeLog.keepScreenOn.at(-1)), true);
 
-  // Trigger completion cleanly and verify Combo Visual Alert activates (both card & rim)
+  // Trigger completion cleanly and verify steep-card pulse activates (and no screen-rim overlay exists)
   await page.evaluate(() => window.__rikyuFinishActiveTimerForTest());
   assert.equal(await page.locator('[data-testid="timer-digits"]').innerText(), '0:00 · Pour!');
   assert.equal(await page.evaluate(() => window.__nativeLog.keepScreenOn.at(-1)), false);
   assert.ok(await page.evaluate(() => window.__nativeLog.haptic >= 1));
-  assert.equal(await page.locator('#visualRimOverlay.pulsing').count(), 1, 'Screen rim pulse active');
+  assert.equal(await page.locator('#visualRimOverlay').count(), 0, 'No full-screen rim overlay');
   assert.equal(await page.locator('.steep-item.visual-alert-pulse').count(), 1, 'Steep card pulse active');
-  ok('Steep timer finish activates Combo Visual Alert (card + screen rim) and clears keepScreenOn');
+  ok('Steep timer finish activates steep-card visual pulse and clears keepScreenOn');
 
   // Disable Visual Pulse in Settings, verify persistence, and confirm no pulse fires on completion
   await page.locator('[data-nav="settings"]').click();
@@ -268,7 +268,6 @@ async function run() {
   await openTea(page, 'hot', 'sencha');
   await page.locator('[data-tstart]').first().click();
   await page.evaluate(() => window.__rikyuFinishActiveTimerForTest());
-  assert.equal(await page.locator('#visualRimOverlay.pulsing').count(), 0, 'Rim pulse stays off when disabled');
   assert.equal(await page.locator('.steep-item.visual-alert-pulse').count(), 0, 'Card pulse stays off when disabled');
   ok('Visual Pulse Off setting persists across reload and suppresses visual pulse');
 

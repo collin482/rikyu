@@ -10,7 +10,7 @@
 - **Cold Brew (Mizudashi):** Fridge-steeped ratios and steep windows for Sencha, Genmaicha, Hojicha, and Chinese Jasmine.
 - **Flash-Iced (Kyūrei):** Strong hot concentrates poured straight over full ice for crisp iced tea in 2 minutes.
 - **Live Leaf Math & Temporary Overrides:** Ships with three standard Japanese starter vessels (`Small kyusu · 150 mL`, `Everyday kyusu · 250 mL`, `Cold-brew bottle · 500 mL`) that you can freely rename, resize, add, or remove in **Settings**—plus temporary water-volume (`mL`) adjustments during any brew without overwriting your saved defaults.
-- **Built-In Steep Timers & Visual Alert:** Tap-to-start wall-clock countdown timers on every steep step with a gentle completion chime, haptic tick, automatic keep-screen-on while steeping, and a configurable **Visual Pulse** (5 calm border & screen-rim glows that keep text fully readable even if your phone volume is muted).
+- **Built-In Steep Timers & Visual Alert:** Tap-to-start wall-clock countdown timers on every steep step with a gentle completion chime, haptic tick, automatic keep-screen-on while steeping, and a configurable **Visual Pulse** (5 calm steep-card glows that keep text fully readable even if your phone volume is muted).
 - **Switchable Themes:** Toggle anytime between **OLED Black · Tokoname Clay** (`#000000`) and **Light · Warm Washi Paper**.
 - **100% Offline & Zero Permissions:** Declares zero Android permissions (not even `INTERNET`), with no ads, no analytics, and no third-party dependencies.
 

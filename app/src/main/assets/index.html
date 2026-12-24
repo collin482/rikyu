@@ -35,8 +35,6 @@
     --pill-active-ink: #000000;
     --pulse-card-bg: #261b18;
     --pulse-glow: rgba(217, 79, 58, 0.65);
-    --pulse-rim: rgba(217, 79, 58, 0.72);
-    --pulse-rim-soft: rgba(132, 176, 113, 0.22);
   }
 
   /* ==================== THEME 2: LIGHT · WARM WASHI PAPER ==================== */
@@ -64,8 +62,6 @@
     --pill-active-ink: #fffdf8;
     --pulse-card-bg: #f8e9dd;
     --pulse-glow: rgba(184, 60, 42, 0.42);
-    --pulse-rim: rgba(184, 60, 42, 0.56);
-    --pulse-rim-soft: rgba(56, 100, 64, 0.16);
   }
 
   * {
@@ -92,31 +88,6 @@
     display: flex;
     flex-direction: column;
     background: var(--bg);
-  }
-
-  /* ==================== FULL-SCREEN VISUAL TIMER RIM PULSE ==================== */
-  .visual-rim-overlay {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 90;
-    opacity: 0;
-    box-shadow: inset 0 0 0 0 transparent;
-  }
-
-  .visual-rim-overlay.pulsing {
-    animation: rikyuRimPulse 1.1s ease-in-out 5;
-  }
-
-  @keyframes rikyuRimPulse {
-    0%, 100% {
-      opacity: 0;
-      box-shadow: inset 0 0 0 0 transparent, inset 0 0 0 0 transparent;
-    }
-    45% {
-      opacity: 1;
-      box-shadow: inset 0 0 0 7px var(--pulse-rim), inset 0 0 36px 8px var(--pulse-rim-soft);
-    }
   }
 
   /* ==================== HEADER ==================== */
@@ -550,7 +521,8 @@
   }
 
   /* High-contrast card pulse: animates glow/surface only, never lowers text opacity */
-  .steep-item.visual-alert-pulse {
+  .steep-item.visual-alert-pulse,
+  .card.visual-alert-pulse {
     animation: rikyuSteepCardPulse 1.1s ease-in-out 5;
   }
 
@@ -568,8 +540,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .visual-rim-overlay.pulsing,
-    .steep-item.visual-alert-pulse {
+    .steep-item.visual-alert-pulse,
+    .card.visual-alert-pulse {
       animation: none !important;
     }
   }
@@ -744,7 +716,6 @@
 </style>
 </head>
 <body class="theme-oled">
-<div class="visual-rim-overlay" id="visualRimOverlay" aria-hidden="true"></div>
 <div class="app-shell">
   <header class="app-header" id="appHeader"></header>
   <main class="app-main" id="appMain"></main>
@@ -1640,33 +1611,26 @@
     } catch (e) {}
   }
 
-  // ==================== COMBO VISUAL TIMER ALERT (5 CALM BREATHS) ====================
+  // ==================== STEEP CARD VISUAL TIMER ALERT (5 CALM BREATHS) ====================
   function clearVisualAlert() {
     if (state.visualAlertTimeoutId) {
       clearTimeout(state.visualAlertTimeoutId);
       state.visualAlertTimeoutId = null;
     }
     state.visualAlertActive = false;
-    const rim = document.getElementById('visualRimOverlay');
-    if (rim) rim.classList.remove('pulsing');
+    document.querySelectorAll('.visual-alert-pulse').forEach(el => {
+      el.classList.remove('visual-alert-pulse');
+    });
   }
 
   function triggerVisualAlert() {
     clearVisualAlert();
     if (!state.visualAlert) return;
     state.visualAlertActive = true;
-    const rim = document.getElementById('visualRimOverlay');
-    if (rim) {
-      // Force reflow so consecutive triggers restart cleanly
-      void rim.offsetWidth;
-      rim.classList.add('pulsing');
-    }
     state.visualAlertTimeoutId = setTimeout(() => {
       state.visualAlertActive = false;
       state.visualAlertTimeoutId = null;
-      const overlay = document.getElementById('visualRimOverlay');
-      if (overlay) overlay.classList.remove('pulsing');
-      document.querySelectorAll('.steep-item.visual-alert-pulse').forEach(el => {
+      document.querySelectorAll('.visual-alert-pulse').forEach(el => {
         el.classList.remove('visual-alert-pulse');
       });
     }, 5600);
@@ -1976,6 +1940,7 @@
 
     bottom.querySelectorAll('[data-nav]').forEach(btn => {
       btn.onclick = () => {
+        clearVisualAlert();
         state.nav = btn.dataset.nav;
         state.confirmResetDefaults = false;
         state.settingsNotice = '';
@@ -2573,12 +2538,12 @@
         '</div>' +
       '</div>' +
 
-      '<div class="card">' +
+      '<div class="card' + (state.visualAlertActive && state.nav === 'settings' ? ' visual-alert-pulse' : '') + '" id="timerAlertSettingsCard">' +
         '<div class="card-kicker"><span>Steep Timer Alerts</span></div>' +
         '<div class="seg-row">' +
           '<button class="seg-btn ' + (state.visualAlert ? 'active' : '') + '" id="visualAlertOnBtn">' +
             '<span class="seg-title">Visual Pulse: On</span>' +
-            '<span class="seg-sub">Steep card &amp; rim glow 5 times when done</span>' +
+            '<span class="seg-sub">Steep card glows 5 times when done</span>' +
           '</button>' +
           '<button class="seg-btn ' + (!state.visualAlert ? 'active' : '') + '" id="visualAlertOffBtn">' +
             '<span class="seg-title">Visual Pulse: Off</span>' +
