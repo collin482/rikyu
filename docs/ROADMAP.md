@@ -5,7 +5,7 @@
 - **Active Phase:** Phase 1 — Orthodox Tea Research & Fact-Checking
 - **Up Next:** Batch 1A audit dossier (Fact-checking the original 6 teas against Tier-1 sources)
 - **Next Gate:** Collin reviews and approves Batch 1A audit findings before moving to Batch 1B
-- **Last Updated:** 2026-12-24
+- **Last Updated:** 2026-12-25
 
 ---
 
@@ -84,11 +84,17 @@ Every addition in this roadmap must preserve what makes Rikyū special:
   - [ ] Add a calm, unmistakable entry point to the **Tea Library** at the bottom of the Brew screen (below the shelf tiles—never in the way of morning muscle memory, never hard to find)
   - [ ] Build the Tea Library screen: Origin/Family grouping, instant offline alias search (e.g., `"Dragonwell"` → Longjing, `"Iron Goddess"` → Tieguanyin, `"Barley"` → Mugicha), one-tap **Pin to Shelf / Remove from Shelf**, and direct **Brew Now** without forcing a pin
   - [ ] Ensure Android hardware Back button (`__handleBack`) navigates cleanly out of Library and Detail screens
+- [ ] **Three Static Verbal Kettle Modes in Settings (Zero Lookup Tables, Zero Dynamic Guessing)**
+  - [ ] Add a **Kettle Type** selector in Settings so users only ever see direct, complete, human-written verbal instructions right on the Brew Sheet for the kettle they own:
+    - **Preset Kettle — 175 °F Min (e.g., Breville: `175, 185, 195, 200, 212 °F`):** Direct verbal instructions right on the Brew Sheet; exact presets match ~17–18 of 21 teas natively, with hand-written cooling instructions on the ~3–4 cool-water teas below `175 °F` (preserved automatically for upgrading existing users).
+    - **Exact-Degree Kettle:** Direct verbal target-temperature instructions on every Brew Sheet (covers variable-temp kettles and users with other preset layouts who press their closest button).
+    - **Boil-Only Kettle (`212 °F`):** Direct, hand-written orthodox Japanese *yuzamashi* (cup-transfer) verbal cooling sentences right on the Brew Sheet for each of the 5 sub-boiling temperature bands.
+  - [ ] Keep every kettle-mode sentence strictly human-written and fact-checked (never dynamically computed or formula-assembled on the fly)
 - [ ] **Guide & Vessel Updates**
   - [ ] Expand the **Guide** tab with a concise, plain-English **Chinese & Gongfu Essentials** section (Everyday Pot vs. Gongfu, When to Rinse vs. Never Rinse, Gaiwan sizing)
   - [ ] Mention Gaiwan (100–120 mL) as a natural custom vessel option in Settings helper text
 - [ ] **Verification & Release**
-  - [ ] Expand `tests/verify.mjs` to validate every Library tea's gram math, vessel guardrails, rinse step, multi-steep timers, shelf pinning persistence, alias search, zero network requests, and `320px–480px` + `135%` font scale layouts
+  - [ ] Expand `tests/verify.mjs` to validate every Library tea's gram math, vessel guardrails, rinse step, multi-steep timers, all 3 Kettle Modes + legacy preset preservation, shelf pinning persistence, alias search, zero network requests, and `320px–480px` + `135%` font scale layouts
   - [ ] Run `npm test` and verify APK build with zero permissions (`aapt2 dump permissions`)
   - [ ] Update `README.md`, screenshots, and release notes for the new release
 
@@ -157,3 +163,4 @@ Every addition in this roadmap must preserve what makes Rikyū special:
 - **2026-12-24 — Method Restraint:** Cap each tea at 1–2 practical methods (matching the original 6 teas) so the app stays accessible to discerning Western tea drinkers rather than becoming an overwhelming encyclopedia.
 - **2026-12-24 — Lightweight Progress Tracking:** Track phases, review gates, and decisions in `docs/ROADMAP.md` (which is ignored by `build-apk.yml` and `deploy-pages.yml`, so doc updates never trigger unnecessary CI builds).
 - **2026-12-24 — Audit Original 6 Teas Under the Same Standard (Batch 1A):** Subject Sencha, Gyokuro, Genmaicha, Hojicha, Matcha, and Chinese Jasmine (Hot, Cold Brew, and Flash-Iced) to the exact same Tier-1 primary-source fact-checking rigor as all new teas, so the entire catalog rests on one uniform standard.
+- **2026-12-25 — Three Static Verbal Kettle Modes (Zero Lookup Tables, Zero Dynamic Rewriting):** Keep Rikyū a personal utility first with direct, unambiguous verbal water instructions right on every Brew Sheet—no lookup tables to scan and no dynamic on-the-fly formula guessing. Because Breville’s 5 buttons (`175, 185, 195, 200, 212 °F`) already align with standard orthodox tea temperatures (`80–100 °C`), ~17–18 of 21 teas share identical verbal temps across Breville and Exact-Degree kettles. Hide kettle differences behind one Settings toggle (**175 °F-Min Preset Kettle**, **Exact-Degree Kettle**, **Boil-Only 212 °F Kettle**) backed by ~7–8 static, human-written, fact-checked verbal sentences total.
