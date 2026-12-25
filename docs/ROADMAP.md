@@ -46,11 +46,12 @@ Every addition in this roadmap must preserve what makes Rikyū special:
 ---
 
 ### Phase 1: Orthodox Tea Research & Fact-Checking
-**Deliverable:** `docs/tea-library-research.md` — a cited master reference with a triangulation table for every tea in Rikyū (both the original 6 and all new Library teas): exact `g / 100 mL` ratio, temperature (`°F`), rinse rule, steep progression, vessel guardrails, cold-brew / flash-iced viability, plain-English leaf ID cues, and search aliases.
+**Deliverable:** `docs/tea-library-research.md` — a cited master reference with a triangulation table for every tea in Rikyū (both the original 6 and all new Library teas): exact `g / 100 mL` ratio, temperature (`°F`), fact-checked static verbal water-prep instructions for all 3 Kettle Modes (`175 °F-Min Preset`, `Exact-Degree`, `Boil-Only 212 °F`), rinse rule, steep progression, vessel guardrails, cold-brew / flash-iced viability, plain-English leaf ID cues, and search aliases.
 
 - [ ] **Batch 1A — Audit & Fact-Check the Original 6 Teas**
   - [ ] Re-verify all 6 existing recipes (Hot, Cold Brew, and Flash-Iced): **Sencha, Gyokuro, Genmaicha, Hojicha, Matcha, and Chinese Jasmine** against Tier-1 Japanese & Chinese primary sources (Nihoncha Instructor Association, Ippodo JP/EN, Hibiki-an, Marukyu Koyamaen, and primary Chinese jasmine guides)
   - [ ] Confirm every ratio, temperature, steep time, prep instruction, and guardrail—flagging any discrepancy or edge case clearly (no silent changes to existing recipes)
+  - [ ] Audit all 6 existing teas against the **3 Static Verbal Kettle Modes** principles: verify clean, human-written, fact-checked verbal water-prep wording for `175 °F-Min Preset (Breville)`, `Exact-Degree`, and `Boil-Only (212 °F)`—ensuring zero lookup tables, zero dynamic rewriting, and no Breville-only assumptions leaking into the other modes
   - [ ] **Review Gate:** Collin reviews & approves Batch 1A audit findings (and explicitly approves any tweaks, if any are warranted)
 - [ ] **Batch 1B — Japanese Additions & Caffeine-Free Staples**
   - [ ] Research & triangulate: Kabusecha, Kukicha / Karigane, Bancha / Kyobancha, Konacha, Wakocha, Mugicha, Sobacha *(evaluate whether Kamairicha earns a slot or stays out to keep scope lean)*
