@@ -22,7 +22,14 @@ Do not break these without explicit confirmation:
 - `app/src/main/res/` — adaptive launcher icon (`mipmap-anydpi-v26/ic_launcher*.xml` + `drawable-nodpi/ic_launcher_foreground.png`) and legacy `mipmap-*` PNGs of the red Tokoname kyusu *hanko* monoline emblem on pure `#000000` black.
 - `app/build.gradle.kts` — standard Gradle build (`namespace = "app.rikyu.tea"`, `minSdk = 21`, `compileSdk = 35`, `targetSdk = 35`, zero external dependencies).
 - `tests/verify.mjs` — Playwright end-to-end verification suite checking starter vessels, volume-based guardrails, every orthodox tea/vessel gram calculation, legacy saved-vessel preservation, temporary volume overrides, Settings persistence, theme switching, steep timer countdown + visual pulse alert + `setKeepScreenOn`, zero network requests, and phone layouts (`320px–480px`, `135%` font scale).
+- `docs/ROADMAP.md` — living phased roadmap, Tea Library catalog tracker, anti-bloat guardrails, and decisions log for upcoming work (check **Current Status** here before starting roadmap work).
 - `.github/workflows/build-apk.yml` — runs `npm test`, builds the signed release APK, enforces zero permissions via `aapt2 dump permissions`, verifies the signature via `apksigner verify`, and publishes signed APKs to GitHub Releases.
+
+## Roadmap & Session Continuity
+
+- Before starting work on upcoming features—or whenever the user asks where the project stands—read `docs/ROADMAP.md` and check its **Current Status** and **Decisions Log** first.
+- Respect every **Review Gate** in `docs/ROADMAP.md` (do not jump ahead to coding a research batch before the user approves the verified recipes).
+- Whenever a roadmap item, research batch, or milestone is completed (or a new design decision is made), proactively update `docs/ROADMAP.md` (check off completed items, refresh **Current Status**, and log settled decisions) so the user never has to remember to ask.
 
 ## Signing & Releases
 
