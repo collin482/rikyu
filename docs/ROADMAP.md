@@ -3,8 +3,8 @@
 ## Current Status
 
 - **Active Phase:** Phase 1 — Orthodox Tea Research & Fact-Checking
-- **Up Next:** Batch 1A research dossier (Remaining Japanese teas + caffeine-free staples)
-- **Next Gate:** Collin reviews and approves Batch 1A recipes before moving to Batch 1B
+- **Up Next:** Batch 1A audit dossier (Fact-checking the original 6 teas against Tier-1 sources)
+- **Next Gate:** Collin reviews and approves Batch 1A audit findings before moving to Batch 1B
 - **Last Updated:** 2026-12-24
 
 ---
@@ -30,7 +30,7 @@ Every addition in this roadmap must preserve what makes Rikyū special:
 1. **Discerning Consumer, Not Tea Encyclopedia:** Aimed at a thoughtful Western tea drinker who wants canonical, authentic brewing instructions—not an exhaustive cultivar database.
 2. **Strict Method Restraint:** Keep only **1–2 methods per tea** (3 max only when truly essential, as with Gyokuro). Avoid niche sub-variants that add cognitive load without changing how you actually brew.
 3. **Calm, Uncluttered Home Screen ("My Shelf"):** The Brew home screen remains fast, spacious, and focused on the user's own daily shelf (defaulting to the original 6 teas). The Tea Library must be easy to discover, yet never intrude on everyday brewing or cause accidental taps.
-4. **Rigorous Primary-Source Fact-Checking:** Every new tea must be triangulated against **2–3 independent Tier-1 Japanese, Chinese, or Taiwanese sources** (including primary-language guides where possible)—never generic Western tea blogs.
+4. **Uniform Primary-Source Rigor Across Every Tea:** Every tea in the app—including the original 6—must be triangulated against **2–3 independent Tier-1 Japanese, Chinese, or Taiwanese sources** (including primary-language guides where possible)—never generic Western tea blogs.
 5. **Preserve All Core Invariants:** 100% offline, zero Android permissions, zero third-party dependencies, `°F` / `g` (1 decimal) / `mL`, volume-based vessel guardrails, OLED & Warm Washi themes, and plain-English labels.
 
 ---
@@ -46,20 +46,24 @@ Every addition in this roadmap must preserve what makes Rikyū special:
 ---
 
 ### Phase 1: Orthodox Tea Research & Fact-Checking
-**Deliverable:** `docs/tea-library-research.md` — a cited master reference (matching the rigor of the original handoff spec) with a triangulation table for every tea: exact `g / 100 mL` ratio, temperature (`°F`), rinse rule, steep progression, vessel guardrails, cold-brew / flash-iced viability, plain-English leaf ID cues, and search aliases.
+**Deliverable:** `docs/tea-library-research.md` — a cited master reference with a triangulation table for every tea in Rikyū (both the original 6 and all new Library teas): exact `g / 100 mL` ratio, temperature (`°F`), rinse rule, steep progression, vessel guardrails, cold-brew / flash-iced viability, plain-English leaf ID cues, and search aliases.
 
-- [ ] **Batch 1A — Japanese Additions & Caffeine-Free Staples**
+- [ ] **Batch 1A — Audit & Fact-Check the Original 6 Teas**
+  - [ ] Re-verify all 6 existing recipes (Hot, Cold Brew, and Flash-Iced): **Sencha, Gyokuro, Genmaicha, Hojicha, Matcha, and Chinese Jasmine** against Tier-1 Japanese & Chinese primary sources (Nihoncha Instructor Association, Ippodo JP/EN, Hibiki-an, Marukyu Koyamaen, and primary Chinese jasmine guides)
+  - [ ] Confirm every ratio, temperature, steep time, prep instruction, and guardrail—flagging any discrepancy or edge case clearly (no silent changes to existing recipes)
+  - [ ] **Review Gate:** Collin reviews & approves Batch 1A audit findings (and explicitly approves any tweaks, if any are warranted)
+- [ ] **Batch 1B — Japanese Additions & Caffeine-Free Staples**
   - [ ] Research & triangulate: Kabusecha, Kukicha / Karigane, Bancha / Kyobancha, Konacha, Wakocha, Mugicha, Sobacha *(evaluate whether Kamairicha earns a slot or stays out to keep scope lean)*
   - [ ] Verify against Tier-1 Japanese sources (Nihoncha Instructor Association, Ippodo JP/EN, Hibiki-an, Marukyu Koyamaen, Shizuoka/Uji references)
-  - [ ] **Review Gate:** Collin reviews & approves Batch 1A dossier
-- [ ] **Batch 1B — Chinese Greens, Whites & Blacks (Red Teas)**
+  - [ ] **Review Gate:** Collin reviews & approves Batch 1B dossier
+- [ ] **Batch 1C — Chinese Greens, Whites & Blacks (Red Teas)**
   - [ ] Research & triangulate: Longjing (Dragonwell), Delicate Bud Green (Biluochun / Maofeng), White Tea (Silver Needle, White Peony, Aged White), Chinese Black/Red Tea (Dianhong, Keemun, Jin Jun Mei, Lapsang Souchong)
   - [ ] Verify against Tier-1 Chinese/Taiwanese sources (Chinese-language primary guides, Seven Cups, Teavivre, Yunnan Sourcing, GB/T baseline cross-check, Western-myth red-flag check)
-  - [ ] **Review Gate:** Collin reviews & approves Batch 1B dossier
-- [ ] **Batch 1C — Chinese & Taiwanese Oolongs + Pu-erh**
+  - [ ] **Review Gate:** Collin reviews & approves Batch 1C dossier
+- [ ] **Batch 1D — Chinese & Taiwanese Oolongs + Pu-erh**
   - [ ] Research & triangulate: Rolled Light / High-Mountain Oolong (Tieguanyin, Taiwanese Alishan / Dong Ding / Jin Xuan), Strip / Roasted Oolong (Wuyi Rock / Da Hong Pao, Phoenix Dancong), Sheng (Raw) Pu-erh, Shou (Ripe) Pu-erh
   - [ ] Verify against Tier-1 Chinese/Taiwanese sources (TRES / Taiwan Tea Research & Extension Station, Floating Leaves, White2Tea, Yunnan Sourcing, primary Chinese/Taiwanese brewing references)
-  - [ ] **Review Gate:** Collin reviews & approves Batch 1C dossier
+  - [ ] **Review Gate:** Collin reviews & approves Batch 1D dossier
 
 ---
 
@@ -73,6 +77,7 @@ Every addition in this roadmap must preserve what makes Rikyū special:
     - Optional **`rinse`** / awakening step (*Xi Cha*) for rolled oolongs & compressed Pu-erh (alongside explicit **Never Rinse** guardrails where appropriate)
     - Compact **Gongfu multi-steep** progression (e.g., Steeps 1–4 + interactive `Steep 5+ (+5s/+10s)` stepper card so 8-steep teas don't bloat the screen)
     - Curated mode availability (only include Cold Brew / Flash-Iced where orthodox—e.g., Mugicha, Taiwanese Oolong, Longjing, White Peony; not Pu-erh)
+  - [ ] Apply any approved Batch 1A refinements to the original 6 teas
   - [ ] Preserve backward compatibility with existing users' `localStorage` (`rikyu.v1.state`)
 - [ ] **"My Shelf" + Tea Library UX**
   - [ ] Keep Brew Home showing only pinned **"My Shelf"** teas (defaulting to the original 6 teas for new and upgraded users)
@@ -105,27 +110,27 @@ Every addition in this roadmap must preserve what makes Rikyū special:
 
 | Origin / Family | Tea | Status | Notes |
 |---|---|---|---|
-| **Japanese · Green** | Sencha (煎茶) | In App | Standard (Asamushi/Fukamushi) & High-Grade (Jokyu) |
-| **Japanese · Green** | Gyokuro (玉露) | In App | Styles A, B, C (small pots) |
-| **Japanese · Green** | Matcha (抹茶) | In App | Usucha & Koicha (chawan) |
-| **Japanese · Green** | Kabusecha (かぶせ茶) | Planned (1A) | Shaded 1–2 weeks; bridge between Sencha & Gyokuro |
-| **Japanese · Green** | Kukicha / Karigane (茎茶・雁ヶ音) | Planned (1A) | Stem/twig tea; sweet, low astringency |
-| **Japanese · Green** | Konacha (粉茶) | Planned (1A) | Sushi-bar tea dust; very fast steep |
-| **Japanese · Blended/Roasted** | Genmaicha (玄米茶) | In App | Bancha base & Sencha/Matcha-iri |
-| **Japanese · Blended/Roasted** | Hojicha (焙じ茶) | In App | Standard/Dark/Kaga Bocha & Light Roast |
-| **Japanese · Blended/Roasted** | Bancha / Kyobancha (番茶・京番茶) | Planned (1A) | Everyday coarse leaf & Kyoto smoky-roasted bancha |
-| **Japanese · Black** | Wakocha (和紅茶) | Planned (1A) | Gentle Japanese black tea |
-| **Japanese · Caffeine-Free** | Mugicha (麦茶) | Planned (1A) | Roasted barley (iconic cold brew + hot option) |
-| **Japanese · Caffeine-Free** | Sobacha (そば茶) | Planned (1A) | Roasted buckwheat (hot & cold) |
-| **Chinese · Scented** | Chinese Jasmine (茉莉花茶) | In App | Everyday Pot & Gongfu; never rinse |
-| **Chinese · Green** | Longjing / Dragonwell (龙井) | Planned (1B) | Pan-fired flat green; never rinse |
-| **Chinese · Green** | Biluochun / Bud Green (碧螺春) | Planned (1B) | Delicate curly buds; gentle temp / pour tip |
-| **Chinese · White** | Silver Needle & White Peony (白茶) | Planned (1B) | Fresh buds/leaves vs. Aged White (*Shoumei*) |
-| **Chinese · Black (Red)** | Chinese Black / Hongcha (红茶) | Planned (1B) | Dianhong, Keemun, Jin Jun Mei, Lapsang Souchong |
-| **Chinese/Taiwanese · Oolong** | Rolled Light / High-Mountain Oolong | Planned (1C) | Tieguanyin, Taiwanese Alishan, Dong Ding, Jin Xuan |
-| **Chinese · Oolong** | Strip / Roasted Oolong | Planned (1C) | Wuyi Rock (*Da Hong Pao*), Phoenix *Dancong* |
-| **Chinese · Pu-erh** | Sheng (Raw) Pu-erh (生普) | Planned (1C) | Young vs. aged; quick rinse + flash steeps |
-| **Chinese · Pu-erh** | Shou (Ripe) Pu-erh (熟普) | Planned (1C) | Boiling water; quick rinse + forgiving multi-steeps |
+| **Japanese · Green** | Sencha (煎茶) | In App · Audit (1A) | Standard (Asamushi/Fukamushi) & High-Grade (Jokyu) |
+| **Japanese · Green** | Gyokuro (玉露) | In App · Audit (1A) | Styles A, B, C (small pots) |
+| **Japanese · Green** | Matcha (抹茶) | In App · Audit (1A) | Usucha & Koicha (chawan) |
+| **Japanese · Green** | Kabusecha (かぶせ茶) | Planned (1B) | Shaded 1–2 weeks; bridge between Sencha & Gyokuro |
+| **Japanese · Green** | Kukicha / Karigane (茎茶・雁ヶ音) | Planned (1B) | Stem/twig tea; sweet, low astringency |
+| **Japanese · Green** | Konacha (粉茶) | Planned (1B) | Sushi-bar tea dust; very fast steep |
+| **Japanese · Blended/Roasted** | Genmaicha (玄米茶) | In App · Audit (1A) | Bancha base & Sencha/Matcha-iri |
+| **Japanese · Blended/Roasted** | Hojicha (焙じ茶) | In App · Audit (1A) | Standard/Dark/Kaga Bocha & Light Roast |
+| **Japanese · Blended/Roasted** | Bancha / Kyobancha (番茶・京番茶) | Planned (1B) | Everyday coarse leaf & Kyoto smoky-roasted bancha |
+| **Japanese · Black** | Wakocha (和紅茶) | Planned (1B) | Gentle Japanese black tea |
+| **Japanese · Caffeine-Free** | Mugicha (麦茶) | Planned (1B) | Roasted barley (iconic cold brew + hot option) |
+| **Japanese · Caffeine-Free** | Sobacha (そば茶) | Planned (1B) | Roasted buckwheat (hot & cold) |
+| **Chinese · Scented** | Chinese Jasmine (茉莉花茶) | In App · Audit (1A) | Everyday Pot & Gongfu; never rinse |
+| **Chinese · Green** | Longjing / Dragonwell (龙井) | Planned (1C) | Pan-fired flat green; never rinse |
+| **Chinese · Green** | Biluochun / Bud Green (碧螺春) | Planned (1C) | Delicate curly buds; gentle temp / pour tip |
+| **Chinese · White** | Silver Needle & White Peony (白茶) | Planned (1C) | Fresh buds/leaves vs. Aged White (*Shoumei*) |
+| **Chinese · Black (Red)** | Chinese Black / Hongcha (红茶) | Planned (1C) | Dianhong, Keemun, Jin Jun Mei, Lapsang Souchong |
+| **Chinese/Taiwanese · Oolong** | Rolled Light / High-Mountain Oolong | Planned (1D) | Tieguanyin, Taiwanese Alishan, Dong Ding, Jin Xuan |
+| **Chinese · Oolong** | Strip / Roasted Oolong | Planned (1D) | Wuyi Rock (*Da Hong Pao*), Phoenix *Dancong* |
+| **Chinese · Pu-erh** | Sheng (Raw) Pu-erh (生普) | Planned (1D) | Young vs. aged; quick rinse + flash steeps |
+| **Chinese · Pu-erh** | Shou (Ripe) Pu-erh (熟普) | Planned (1D) | Boiling water; quick rinse + forgiving multi-steeps |
 
 *(Scope may adjust slightly during Phase 1 research if two entries turn out to share identical brewing parameters or if one clearly warrants splitting.)*
 
@@ -133,8 +138,9 @@ Every addition in this roadmap must preserve what makes Rikyū special:
 
 ## Decisions Log
 
-- **2026-12-24 — Library Before Custom Recipes:** Prioritize a curated, fact-checked Library of common Japanese, Chinese, and Taiwanese teas so most users find orthodox instructions immediately; defer Custom Tea Recipes in Settings to Phase 3 on the same underlying schema.
+- **2026-12-24 — Library Before Custom Recipes:** Prioritize a curated, fact-checked Library first; defer Custom Tea Recipes in Settings to Phase 3 on the same underlying schema.
 - **2026-12-24 — Include Taiwanese Oolongs & Japanese Caffeine-Free Staples:** Confirmed inclusion of Taiwanese High-Mountain/Dong Ding oolongs alongside Chinese oolongs, plus Mugicha and Sobacha as Japanese caffeine-free staples.
 - **2026-12-24 — Protect Home Screen Calm ("My Shelf" + Library):** Home screen remains a calm, pinned "My Shelf" defaulting to the original 6 teas. The Tea Library entry lives cleanly below the shelf tiles (not as an intrusive 4th bottom tab) so users don't accidentally land there during daily brewing, while still discovering it naturally.
 - **2026-12-24 — Method Restraint:** Cap each tea at 1–2 practical methods (matching the original 6 teas) so the app stays accessible to discerning Western tea drinkers rather than becoming an overwhelming encyclopedia.
-- **2026-12-24 — Lightweight Progress Tracking:** Track phases, research gates, and decisions in `docs/ROADMAP.md` (which is ignored by `build-apk.yml` and `deploy-pages.yml`, so doc updates never trigger unnecessary CI builds).
+- **2026-12-24 — Lightweight Progress Tracking:** Track phases, review gates, and decisions in `docs/ROADMAP.md` (which is ignored by `build-apk.yml` and `deploy-pages.yml`, so doc updates never trigger unnecessary CI builds).
+- **2026-12-24 — Audit Original 6 Teas Under the Same Standard (Batch 1A):** Subject Sencha, Gyokuro, Genmaicha, Hojicha, Matcha, and Chinese Jasmine (Hot, Cold Brew, and Flash-Iced) to the exact same Tier-1 primary-source fact-checking rigor as all new teas, so the entire catalog rests on one uniform standard.
