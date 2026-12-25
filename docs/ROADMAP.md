@@ -136,6 +136,16 @@ Every addition in this roadmap must preserve what makes Rikyū special:
 
 ---
 
+## Project Evolution (Story So Far)
+
+*Append-only milestone timeline tracking how Rikyū’s scope and design have evolved from the original idea. Append a new entry whenever a major phase or release ships.*
+
+- **Origin — Personal Master Tea Reference (Pre-v1.0):** Started in a Gemini tea-brewing research chat to build a trustworthy, orthodox Japanese (and Chinese jasmine) master brewing reference—avoiding conflicting English-language internet blogs—and turned into a handoff spec for a personal offline Android app tailored to 5 personal pots and 6 everyday teas. *(Pending enrichment with details from the original Gemini origin chat.)*
+- **2026-12-23 — Public Release & Polish (v1.0 → v1.0.5):** Shipped as a 100% offline, zero-permission, 0BSD open-source Android app (signed APK + Obtainium auto-updates) and live GitHub Pages iPhone/web PWA. Key evolutions from the initial spec: switchable **OLED Black · Tokoname Clay** and **Light · Warm Washi Paper** themes, custom red Tokoname kyusu *hanko* icon, wall-clock steep timers with gentle chime + haptic + 5-breath steep-card visual pulse alert, and generalized starter vessels (`150 mL`, `250 mL`, `500 mL`) with volume-based guardrails so anyone can use their own pots without losing existing saved vessels.
+- **2026-12-24 — Scope Expansion: The Orthodox Tea Library Pivot:** Sparked by UX feedback from Collin's sister: rather than staying limited to Collin's original 6 teas (or forcing users to build recipes from scratch), expand Rikyū into a rigorously fact-checked **Tea Library** of common Japanese, Chinese, and Taiwanese teas (plus Japanese caffeine-free staples Mugicha & Sobacha), paired with a calm **"My Shelf"** home screen so daily brewing stays uncluttered—while auditing the original 6 teas under the exact same primary-source standard and deferring Custom Recipes in Settings to Phase 3.
+
+---
+
 ## Decisions Log
 
 - **2026-12-24 — Library Before Custom Recipes:** Prioritize a curated, fact-checked Library first; defer Custom Tea Recipes in Settings to Phase 3 on the same underlying schema.

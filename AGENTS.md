@@ -29,7 +29,7 @@ Do not break these without explicit confirmation:
 
 - Before starting work on upcoming features—or whenever the user asks where the project stands—read `docs/ROADMAP.md` and check its **Current Status** and **Decisions Log** first.
 - Respect every **Review Gate** in `docs/ROADMAP.md` (do not jump ahead to coding a research batch before the user approves the verified recipes).
-- Whenever a roadmap item, research batch, or milestone is completed (or a new design decision is made), proactively update `docs/ROADMAP.md` (check off completed items, refresh **Current Status**, and log settled decisions) so the user never has to remember to ask.
+- Whenever a roadmap item, research batch, or milestone is completed (or a new design decision is made), proactively update `docs/ROADMAP.md` (check off completed items, refresh **Current Status**, log settled decisions, and append major milestones/releases to **Project Evolution**) so the user never has to remember to ask.
 
 ## Signing & Releases
 
